@@ -173,7 +173,10 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
         )}
       </Card>
       <p className="text-center text-[11px] text-slate-400">{fmtDate(td, { weekday: 'long', day: 'numeric', month: 'long' })} · {parseYmd(td).getFullYear()}</p>
-      <p className="pb-2 text-center text-xs text-slate-400">Designed by <span className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text font-semibold text-transparent">Manish Shukla</span></p>
+      <div className="flex items-center justify-center gap-2 pb-2 text-xs text-slate-400">
+        <img src="./me.jpg" alt="Manish Shukla" className="h-7 w-7 rounded-full object-cover ring-2 ring-indigo-400/60" />
+        <span>Designed by <span className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text font-semibold text-transparent">Manish Shukla</span></span>
+      </div>
     </div>
   )
 }

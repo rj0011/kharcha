@@ -45,6 +45,7 @@ const HI = {
   'Remind on WhatsApp': 'WhatsApp पर याद दिलाएँ', Settled: 'चुकता', 'Mark settled': 'चुकता करें', 'Add udhaar': 'उधार जोड़ें',
   'Add item': 'सामान जोड़ें', 'Bought ✓': 'खरीद लिया ✓', 'Clear done': 'पूरे हटाएँ', Name: 'नाम', Amount: 'रकम', Phone: 'फ़ोन',
   'Due day of month': 'महीने की तारीख़', Cancel: 'रद्द करें', 'Create PDF': 'PDF बनाएँ', Share: 'शेयर',
+  'Month-wise': 'महीने के हिसाब से', 'Year-wise': 'साल के हिसाब से',
   // v1.6 wallets, goals, import, AI
   Wallets: 'वॉलेट', 'Total balance': 'कुल बैलेंस', Match: 'मिलाएँ', Transfer: 'ट्रांसफ़र', Methods: 'तरीके', 'Actual balance in': 'असली बैलेंस –',
   'Open the app, check this balance and type it here. Kharcha adds a small adjustment so both match.': 'ऐप में बैलेंस देखकर यहाँ लिखें। Kharcha छोटा सा adjustment जोड़कर दोनों बराबर कर देगा।',

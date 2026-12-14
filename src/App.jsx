@@ -46,7 +46,8 @@ export default function App() {
     lastBackup: localStorage.getItem('kharcha_last_backup') || '',
     backupScope: drive.hasBackupScope(),
   })
-  const [locked, setLocked] = useState(() => getLock().enabled)
+  // ask pattern/fingerprint only when the app is opened fresh — not on refresh or auto-update reload
+  const [locked, setLocked] = useState(() => getLock().enabled && !sessionStorage.getItem('kh_unlocked'))
   const hiddenAt = useRef(0)
   const dataRef = useRef(data)
   const fileId = useRef(localStorage.getItem('kharcha_file_id') || null)
@@ -130,7 +131,6 @@ export default function App() {
     const vis = () => {
       if (document.visibilityState === 'hidden') { hiddenAt.current = Date.now(); return }
       setSync((s) => ({ ...s, tokenOk: drive.hasValidToken(), connected: drive.wasConnected(), backupScope: drive.hasBackupScope() }))
-      if (getLock().enabled && hiddenAt.current && Date.now() - hiddenAt.current > 30000) setLocked(true)
     }
     // login finished in another tab/window (e.g. Chrome) -> pick up the new token here too
     const st = (e) => {
@@ -260,7 +260,7 @@ export default function App() {
         {page === 'badges' && <BadgesSheet open onClose={() => setPage(null)} streak={streak} earned={earned} lang={lang} />}
       </Suspense>
 
-      {locked && <LockScreen onUnlock={() => setLocked(false)} />}
+      {locked && <LockScreen onUnlock={() => { sessionStorage.setItem('kh_unlocked', '1'); setLocked(false) }} />}
 
       {toast && (
         <div className="fixed inset-x-0 bottom-28 z-[60] flex justify-center px-6 anim-pop">

@@ -147,7 +147,12 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
         }} />
       </Card>
       <p className="text-center text-xs text-slate-400">Kharcha v{window.APP_VERSION || '1.0'} · Your data stays on your phone + your own Google Drive</p>
-      <p className="pb-2 text-center text-xs text-slate-400">Designed by <span className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text font-semibold text-transparent">Manish Shukla</span></p>
+      <div className="flex flex-col items-center gap-2 pb-2 pt-1">
+        <div className="rounded-full bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-[3px] shadow-lg shadow-indigo-500/30">
+          <img src="./me.jpg" alt="Manish Shukla" className="h-16 w-16 rounded-full object-cover ring-2 ring-white dark:ring-slate-900" />
+        </div>
+        <p className="text-center text-xs text-slate-400">Designed by <span className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text font-semibold text-transparent">Manish Shukla</span></p>
+      </div>
 
       {/* Salary sheet */}
       <Sheet open={salaryOpen} onClose={() => setSalaryOpen(false)} title="Salary & balance">
