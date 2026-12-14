@@ -80,6 +80,9 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
     e.target.value = ''
   }
   const liveCats = data.categories.filter((c) => !c.deleted)
+  const usedIds = new Set([...data.txns.filter((x) => !x.deleted).map((x) => x.catId), ...(data.bills || []).filter((x) => !x.deleted).map((x) => x.catId), ...(data.favs || []).filter((x) => !x.deleted).map((x) => x.catId)])
+  const unused = liveCats.filter((c) => !usedIds.has(c.id) && !(c.budget > 0) && c.id !== 'other' && c.id !== 'otherin')
+  const removeUnused = () => { const ids = new Set(unused.map((c) => c.id)); const tm = now(); update((d) => ({ ...d, categories: d.categories.map((c) => (ids.has(c.id) ? { ...c, deleted: true, updatedAt: tm } : c)) })); flash(`🧹 ${ids.size} ${t('unused categories removed')}`) }
   const syncSub = sync.connected ? (sync.status === 'syncing' ? 'Syncing…' : sync.error ? '⚠️ ' + sync.error : sync.last ? 'Last synced ' + new Date(sync.last).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }) : 'Connected') : 'Not connected – data only on this phone'
 
   return (
@@ -168,6 +171,7 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
 
       {/* Categories sheet */}
       <Sheet open={catsOpen} onClose={() => setCatsOpen(false)} title="Categories & budgets">
+        {unused.length > 0 && <button onClick={removeUnused} className="mb-3 w-full rounded-2xl bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-600 dark:bg-rose-500/10">🧹 {t('Remove unused categories')} ({unused.length}): {unused.map((c) => c.icon).join(' ')}</button>}
         {['expense', 'income'].map((k) => (
           <div key={k} className="mb-4">
             <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{k}</div>
