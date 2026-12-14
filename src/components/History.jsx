@@ -9,7 +9,7 @@ import { today, ymd, addDays, parseYmd, fmtDate, cycleRange, inRange, sum, money
 
 export default function History({ data, catMap, onEdit, onDelete }) {
   const [view, setView] = useState('list')
-  const [period, setPeriod] = useState('month')
+  const [period, setPeriod] = useState('all')
   const [off, setOff] = useState(0) // 0 = current day/month/year, -1 = previous …
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
@@ -149,8 +149,8 @@ export default function History({ data, catMap, onEdit, onDelete }) {
           </div>
         </Card>
       )}
-      {period !== 'year' && groups.length > 0 && <p className="px-1 text-[11px] text-slate-400">{t('Tip: swipe an entry left to edit or delete')}</p>}
-      {period === 'year' ? null : groups.length === 0 ? <Card><Empty icon="🔎" text={t('No entries found')} /></Card> : groups.map((g) => {
+      {groups.length > 0 && <p className="px-1 text-[11px] text-slate-400">{t('Tip: swipe an entry left to edit or delete')}</p>}
+      {groups.length === 0 ? <Card><Empty icon="🔎" text={t('No entries found')} /></Card> : groups.map((g) => {
         const dayExp = sum(g.items.filter((t) => t.type === 'expense'))
         return (
           <Card key={g.date} className="overflow-hidden">
