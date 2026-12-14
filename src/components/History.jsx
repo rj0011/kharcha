@@ -3,6 +3,7 @@ import { t } from '../lib/i18n'
 import { Card, Chip, Empty } from './ui'
 import TxnRow from './TxnRow'
 import Calendar from './Calendar'
+import CatSummary from './CatSummary'
 import { Seg } from './ui'
 import { today, ymd, addDays, parseYmd, fmtDate, cycleRange, inRange, sum, money, dayLabel, METHODS } from '../lib/store'
 
@@ -18,7 +19,7 @@ export default function History({ data, catMap, onEdit, onDelete }) {
   const [to, setTo] = useState(today())
 
   const sd = data.settings.salaryDay
-  const range = useMemo(() => {
+  const rangeFor = (off) => {
     const now = new Date()
     if (period === 'day') { const d = ymd(addDays(now, off)); return { start: d, end: d, label: fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) } }
     if (period === 'month') {
@@ -29,7 +30,9 @@ export default function History({ data, catMap, onEdit, onDelete }) {
     if (period === 'year') { const y = now.getFullYear() + off; return { start: `${y}-01-01`, end: `${y}-12-31`, label: String(y) } }
     if (period === 'custom') return { start: from, end: to }
     return { start: '0000', end: '9999' }
-  }, [period, off, from, to, sd])
+  }
+  const range = useMemo(() => rangeFor(off), [period, off, from, to, sd])
+  const prevRange = useMemo(() => (['day', 'month', 'year'].includes(period) ? rangeFor(off - 1) : null), [period, off, sd])
   const pick = (p) => { setPeriod(p); setOff(0) }
 
   // month-wise totals (Year view) and year-wise totals (All view)
@@ -56,6 +59,9 @@ export default function History({ data, catMap, onEdit, onDelete }) {
     else { setPeriod('month'); setOff((+b.key.slice(0, 4) - now.getFullYear()) * 12 + (b.month - now.getMonth())) }
   }
   const canPrev = range.start > firstDate
+
+  const periodTx = useMemo(() => live.filter((x) => inRange(x.date, range) && (!method || x.method === method)), [live, range, method])
+  const prevTx = useMemo(() => (prevRange ? live.filter((x) => inRange(x.date, prevRange) && (!method || x.method === method)) : []), [live, prevRange, method])
 
   const list = useMemo(() => {
     const ql = q.toLowerCase()
@@ -120,6 +126,8 @@ export default function History({ data, catMap, onEdit, onDelete }) {
         <Card className="p-3"><div className="text-[11px] font-semibold uppercase text-slate-500">{t('Spent')}</div><div className="text-lg font-extrabold text-rose-600 tabular-nums">{money(exp, true)}</div></Card>
         <Card className="p-3"><div className="text-[11px] font-semibold uppercase text-slate-500">{t('Received')}</div><div className="text-lg font-extrabold text-emerald-600 tabular-nums">{money(inc, true)}</div></Card>
       </div>
+
+      <CatSummary txns={periodTx} prevTxns={prevTx} catMap={catMap} range={range} period={period} cat={cat} onCat={setCat} />
 
       {buckets.length > 0 && (
         <Card className="overflow-hidden">

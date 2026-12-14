@@ -46,6 +46,7 @@ const HI = {
   'Add item': 'सामान जोड़ें', 'Bought ✓': 'खरीद लिया ✓', 'Clear done': 'पूरे हटाएँ', Name: 'नाम', Amount: 'रकम', Phone: 'फ़ोन',
   'Due day of month': 'महीने की तारीख़', Cancel: 'रद्द करें', 'Create PDF': 'PDF बनाएँ', Share: 'शेयर',
   'Month-wise': 'महीने के हिसाब से', 'Year-wise': 'साल के हिसाब से',
+  'Category summary': 'कैटेगरी सारांश', Top: 'सबसे ज़्यादा', Categories: 'कैटेगरी', Avg: 'औसत', month: 'महीना', year: 'साल', day: 'दिन', Trend: 'ट्रेंड', Peak: 'सबसे ऊँचा', 'Clear category filter': 'कैटेगरी फ़िल्टर हटाएँ',
   // v1.6 wallets, goals, import, AI
   Wallets: 'वॉलेट', 'Total balance': 'कुल बैलेंस', Match: 'मिलाएँ', Transfer: 'ट्रांसफ़र', Methods: 'तरीके', 'Actual balance in': 'असली बैलेंस –',
   'Open the app, check this balance and type it here. Kharcha adds a small adjustment so both match.': 'ऐप में बैलेंस देखकर यहाँ लिखें। Kharcha छोटा सा adjustment जोड़कर दोनों बराबर कर देगा।',
