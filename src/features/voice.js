@@ -16,21 +16,21 @@ export function listen(lang = 'hi-IN') {
   })
 }
 
-const KW = {
-  food: ['chai', 'tea', 'coffee', 'lunch', 'dinner', 'breakfast', 'nashta', 'khana', 'food', 'pizza', 'burger', 'samosa', 'snacks', 'zomato', 'swiggy', 'चाय', 'खाना', 'नाश्ता', 'कॉफी', 'लंच', 'डिनर', 'समोसा', 'पिज़्ज़ा'],
-  grocery: ['grocery', 'sabzi', 'sabji', 'vegetable', 'vegetables', 'doodh', 'milk', 'ration', 'dmart', 'atta', 'सब्ज़ी', 'सब्जी', 'दूध', 'राशन', 'किराना', 'आटा'],
-  travel: ['auto', 'metro', 'bus', 'cab', 'uber', 'ola', 'rapido', 'taxi', 'train', 'ticket', 'rickshaw', 'ऑटो', 'मेट्रो', 'बस', 'टैक्सी', 'ट्रेन', 'रिक्शा', 'टिकट'],
+export const KW = {
+  food: ['chai', 'tea', 'coffee', 'lunch', 'dinner', 'breakfast', 'nashta', 'khana', 'food', 'pizza', 'burger', 'samosa', 'snacks', 'zomato', 'swiggy', 'dominos', 'kfc', 'mcdonald', 'restaurant', 'cafe', 'hotel', 'dhaba', 'चाय', 'खाना', 'नाश्ता', 'कॉफी', 'लंच', 'डिनर', 'समोसा', 'पिज़्ज़ा'],
+  grocery: ['grocery', 'sabzi', 'sabji', 'vegetable', 'vegetables', 'doodh', 'milk', 'ration', 'dmart', 'atta', 'blinkit', 'zepto', 'bigbasket', 'instamart', 'kirana', 'jiomart', 'सब्ज़ी', 'सब्जी', 'दूध', 'राशन', 'किराना', 'आटा'],
+  travel: ['auto', 'metro', 'bus', 'cab', 'uber', 'ola', 'rapido', 'taxi', 'train', 'ticket', 'rickshaw', 'irctc', 'redbus', 'makemytrip', 'parking', 'fastag', 'toll', 'ऑटो', 'मेट्रो', 'बस', 'टैक्सी', 'ट्रेन', 'रिक्शा', 'टिकट'],
   fuel: ['petrol', 'diesel', 'fuel', 'cng', 'पेट्रोल', 'डीज़ल', 'डीजल'],
-  bills: ['recharge', 'bill', 'electricity', 'bijli', 'wifi', 'internet', 'रिचार्ज', 'बिल', 'बिजली'],
+  bills: ['recharge', 'bill', 'electricity', 'bijli', 'wifi', 'internet', 'jio', 'airtel', 'vodafone', 'broadband', 'dth', 'tata play', 'gas', 'water', 'रिचार्ज', 'बिल', 'बिजली'],
   rent: ['rent', 'kiraya', 'किराया'],
   shopping: ['shopping', 'clothes', 'kapde', 'shirt', 'shoes', 'amazon', 'flipkart', 'meesho', 'कपड़े', 'शॉपिंग', 'जूते'],
-  health: ['medicine', 'dawai', 'dawa', 'doctor', 'hospital', 'tablet', 'दवा', 'दवाई', 'डॉक्टर', 'अस्पताल'],
+  health: ['medicine', 'dawai', 'dawa', 'doctor', 'hospital', 'tablet', 'pharmacy', 'chemist', 'medical', 'apollo', 'pharmeasy', '1mg', 'netmeds', 'clinic', 'दवा', 'दवाई', 'डॉक्टर', 'अस्पताल'],
   education: ['book', 'books', 'course', 'fees', 'fee', 'pen', 'किताब', 'फीस', 'कॉपी'],
-  fun: ['movie', 'film', 'netflix', 'game', 'party', 'फिल्म', 'मूवी', 'पार्टी'],
+  fun: ['movie', 'film', 'netflix', 'game', 'party', 'bookmyshow', 'spotify', 'hotstar', 'prime video', 'youtube', 'pvr', 'फिल्म', 'मूवी', 'पार्टी'],
   emi: ['emi', 'loan', 'ईएमआई', 'लोन', 'किस्त'],
   family: ['family', 'gift', 'ghar', 'mummy', 'papa', 'घर', 'परिवार', 'गिफ्ट', 'मम्मी', 'पापा'],
   salary: ['salary', 'सैलरी', 'तनख्वाह', 'पगार'],
-  cashback: ['cashback', 'refund', 'कैशबैक', 'रिफंड'],
+  cashback: ['cashback', 'refund', 'reversal', 'कैशबैक', 'रिफंड'],
 }
 const INCOME_WORDS = ['mila', 'mile', 'received', 'got', 'income', 'मिला', 'मिले', 'आए', 'आया']
 const DROP = new Set(['₹', 'rs', 'rs.', 'rupee', 'rupees', 'rupaye', 'rupaiye', 'rupay', 'रुपए', 'रुपये', 'रूपये', 'रुपया', 'रु', 'का', 'के', 'की', 'में', 'ka', 'ke', 'ki', 'me', 'mein', 'for', 'hazar', 'hazaar', 'thousand', 'हज़ार', 'हजार', 'sau', 'hundred', 'सौ', 'k'])

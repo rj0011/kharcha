@@ -17,6 +17,10 @@ const BillsPage = lazy(() => import('./features/Bills'))
 const UdhaarPage = lazy(() => import('./features/Udhaar'))
 const ShoppingPage = lazy(() => import('./features/Shopping'))
 const ReportPage = lazy(() => import('./features/Report'))
+const WalletsPage = lazy(() => import('./features/Wallets'))
+const GoalsPage = lazy(() => import('./features/Goals'))
+const ImportPage = lazy(() => import('./features/Import'))
+const AIPage = lazy(() => import('./features/AIPage'))
 const BadgesSheet = lazy(() => import('./features/Streak').then((m) => ({ default: m.BadgesSheet })))
 
 const TABS = [
@@ -154,7 +158,7 @@ export default function App() {
   const saveTxn = (tx, silent) => {
     update((d) => ({ ...d, txns: d.txns.some((x) => x.id === tx.id) ? d.txns.map((x) => (x.id === tx.id ? tx : x)) : [...d.txns, tx] }))
     if (tx.catId === 'salary') celebrate()
-    if (!silent) flash(tx.type === 'expense' ? 'Expense saved 💸' : 'Income added 💰')
+    if (!silent) flash(tx.type === 'expense' ? tl('Expense saved 💸') : tl('Income added 💰'))
   }
   const undoAdd = (tx) => update((d) => ({ ...d, txns: d.txns.map((x) => (x.id === tx.id ? { ...x, deleted: true, updatedAt: now() } : x)) }))
   const saveFav = (f) => update((d) => ({ ...d, favs: [...(d.favs || []), f] }))
@@ -189,7 +193,7 @@ export default function App() {
   const { streak, earned } = useBadges(data, flash)
   const feat = { data: viewData, catMap, update, addTxn: saveTxn, flash, onClose: () => setPage(null) }
   const goto = (t, sec = null) => { setTab(t); setSection(sec); window.scrollTo({ top: 0 }) }
-  const edit = (t) => setSheet({ open: true, editing: t, type: null })
+  const edit = (t) => (t.type === 'transfer' || t.type === 'adjust' ? setPage('wallets') : setSheet({ open: true, editing: t, type: null }))
   const pending = sync.connected && (!sync.tokenOk || sync.error || !sync.backupScope)
 
   return (
@@ -249,6 +253,10 @@ export default function App() {
         {page === 'udhaar' && <UdhaarPage open {...feat} />}
         {page === 'shopping' && <ShoppingPage open {...feat} />}
         {page === 'report' && <ReportPage open {...feat} />}
+        {page === 'wallets' && <WalletsPage open {...feat} />}
+        {page === 'goals' && <GoalsPage open {...feat} />}
+        {page === 'import' && <ImportPage open {...feat} />}
+        {page === 'ai' && <AIPage open {...feat} />}
         {page === 'badges' && <BadgesSheet open onClose={() => setPage(null)} streak={streak} earned={earned} lang={lang} />}
       </Suspense>
 

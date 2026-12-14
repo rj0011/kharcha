@@ -86,6 +86,10 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
     <div className="space-y-4">
       <Card className="overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
         <Row icon="💼" title={t('Salary & balance')} sub={`${money(s.salary)} on day ${s.salaryDay} · Opening ${money(s.openingBalance)}`} onClick={() => { setForm(s); setSalaryOpen(true) }} />
+        <Row icon="👛" title={t('Wallets & balance match')} sub="Paytm · Bank · Cash, transfers" onClick={() => openPage('wallets')} />
+        <Row icon="✨" title={t('AI assistant')} sub="On-device insights + Gemini chat & bill scan" onClick={() => openPage('ai')} />
+        <Row icon="🎯" title={t('Savings goals')} sub={`${(data.goals || []).filter((g) => !g.deleted).length} goals`} onClick={() => openPage('goals')} />
+        <Row icon="📥" title={t('Import Paytm / bank statement')} sub="Excel or CSV – auto categories, skips duplicates" onClick={() => openPage('import')} />
         <Row icon="🗂️" title={t('Categories & budgets')} sub={`${liveCats.length} categories`} onClick={() => setCatsOpen(true)} />
         <Row icon="☁️" title={t('Google Drive sync')} sub={syncSub} onClick={() => setDriveOpen(true)}
           right={<span className={`h-2.5 w-2.5 rounded-full ${sync.connected ? (sync.error ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-300'}`} />} />

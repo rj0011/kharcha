@@ -50,7 +50,7 @@ export function defaultData() {
     },
     categories: defCats.map(([id, name, icon, kind], i) => ({ id, name, icon, kind, color: COLORS[i % COLORS.length], budget: 0, updatedAt: 0 })),
     txns: [],
-    bills: [], loans: [], shopping: [], favs: [], noSpend: [],
+    bills: [], loans: [], shopping: [], favs: [], noSpend: [], goals: [],
     _t: t,
   }
 }
@@ -73,7 +73,7 @@ export function saveData(d) {
   try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* storage full */ }
 }
 
-export const LISTS = ['categories', 'txns', 'bills', 'loans', 'shopping', 'favs', 'noSpend']
+export const LISTS = ['categories', 'txns', 'bills', 'loans', 'shopping', 'favs', 'noSpend', 'goals']
 
 // Merge local + remote (Drive) — newest updatedAt wins per item; deletes are kept as tombstones
 export function mergeData(a, b) {
@@ -151,7 +151,7 @@ export function toCSV(txns, cats) {
   const cm = Object.fromEntries(cats.map((c) => [c.id, c.name]))
   const rows = [['Date', 'Type', 'Category', 'Amount', 'Method', 'Note']]
   for (const t of [...txns].sort((a, b) => a.date.localeCompare(b.date)))
-    rows.push([t.date, t.type, cm[t.catId] || t.catId, t.amount, t.method, (t.note || '').replace(/"/g, '""')])
+    rows.push([t.date, t.type, t.type === 'transfer' ? 'Transfer' : t.type === 'adjust' ? 'Balance adjustment' : cm[t.catId] || t.catId, t.amount, t.method, (t.note || '').replace(/"/g, '""')])
   return rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n')
 }
 

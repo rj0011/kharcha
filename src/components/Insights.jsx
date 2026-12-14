@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { t } from '../lib/i18n'
+import { smartInsights } from '../lib/smart'
+import { uid, now } from '../lib/store'
 import { addDays, cycleRange, daysBetween, inRange, money, parseYmd, sum, today, weekRange, ymd } from '../lib/store'
 
 const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -24,18 +26,9 @@ export function getInsights(data, catMap) {
       : { icon: '🎉', tone: 'emerald', title: `${-p}% less than last week`, text: `Great control! ${money(thisW)} vs ${money(lastW)}.` })
   }
 
-  // 2. Month-end projection at current pace
+  // 2. Month-end forecast now comes from on-device AI (lib/smart.js)
   const cyc = cycleRange(new Date(), s.salaryDay)
   const spent = sum(exp.filter((t) => inRange(t.date, cyc)))
-  const gone = daysBetween(cyc.start, td), total = daysBetween(cyc.start, cyc.end)
-  const income = sum(data.txns.filter((t) => !t.deleted && t.type === 'income' && inRange(t.date, cyc))) || +s.salary || 0
-  const limit = +s.monthlyBudget > 0 ? +s.monthlyBudget : income
-  if (spent > 0 && gone >= 3 && limit > 0) {
-    const proj = (spent / gone) * total
-    out.push(proj > limit
-      ? { icon: '⚠️', tone: 'amber', title: `On track to overspend ${money(proj - limit)}`, text: `At this pace month-end spend ≈ ${money(proj)}. Try ≤ ${money(Math.max(0, (limit - spent) / Math.max(1, total - gone)))}/day.` }
-      : { icon: '✅', tone: 'emerald', title: `You can save ≈ ${money(limit - proj)}`, text: `At this pace month-end spend ≈ ${money(proj)} of ${money(limit)}.` })
-  }
 
   // 3. Category budgets close to limit
   const byCat = {}
@@ -60,7 +53,7 @@ export function getInsights(data, catMap) {
   const best = wd.indexOf(Math.max(...wd))
   if (wd[best] > 0 && exp.filter((t) => t.date >= since).length >= 7) out.push({ icon: '📅', tone: 'violet', title: `${WEEKDAY[best]}s cost you most`, text: `${money(wd[best])} spent on ${WEEKDAY[best]}s in the last 60 days.` })
 
-  return out.slice(0, 5)
+  return out
 }
 
 const TONES = {
@@ -68,8 +61,9 @@ const TONES = {
   indigo: 'from-indigo-500 to-blue-500', violet: 'from-violet-500 to-fuchsia-500',
 }
 
-export default function Insights({ data, catMap }) {
-  const list = useMemo(() => getInsights(data, catMap), [data, catMap])
+export default function Insights({ data, catMap, update, flash }) {
+  const list = useMemo(() => [...smartInsights(data, catMap).map((x) => ({ ...x, ai: true })), ...getInsights(data, catMap)].slice(0, 7), [data, catMap])
+  const addBill = (r) => { update((d) => ({ ...d, bills: [...(d.bills || []), { id: uid(), name: r.name, amount: r.amount, day: Math.min(28, r.day), catId: r.catId, method: r.method, updatedAt: now() }] })); flash?.(`🧾 ${r.name} ${t('added to Bills')}`) }
   if (!list.length) return null
   return (
     <div>
@@ -84,6 +78,8 @@ export default function Insights({ data, catMap }) {
             <div className="text-2xl">{x.icon}</div>
             <div className="mt-1 font-bold leading-snug">{x.title}</div>
             <div className="mt-0.5 text-xs text-white/85">{x.text}</div>
+            {x.ai && <span className="absolute right-3 top-3 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold">✨ AI</span>}
+            {x.action?.kind === 'bill' && update && <button onClick={() => addBill(x.action.bill)} className="mt-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-violet-700">+ {t('Add to Bills')}</button>}
           </div>
         ))}
       </div>

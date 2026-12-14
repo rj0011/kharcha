@@ -5,6 +5,8 @@ import { t, getLang } from '../lib/i18n'
 import { listen, parseVoice, voiceSupported } from '../features/voice'
 import { compress, putPhoto, getPhoto } from '../lib/photos'
 import * as drive from '../lib/drive'
+import { learnModel, suggestCat } from '../lib/smart'
+import { hasAI, scanBill } from '../lib/ai'
 
 // safe calculator: numbers with + − × ÷ (no eval)
 function calc(expr) {
@@ -38,10 +40,12 @@ export default function AddSheet({ open, onClose, data, editing, onSave, onDelet
   const [photoUrl, setPhotoUrl] = useState('')
   const [fav, setFav] = useState(false)
   const [listening, setListening] = useState(false)
+  const [auto, setAuto] = useState(false) // category picked by on-device AI
+  const [scanning, setScanning] = useState(false)
 
   useEffect(() => {
     if (!open) return
-    setFav(false); setPhotoUrl('')
+    setFav(false); setPhotoUrl(''); setAuto(false)
     if (editing) {
       setType(editing.type); setExpr(String(editing.amount)); setCatId(editing.catId)
       setMethod(editing.method); setDate(editing.date); setNote(editing.note || ''); setPhoto(editing.photo || null)
@@ -110,6 +114,33 @@ export default function AddSheet({ open, onClose, data, editing, onSave, onDelet
     setPhoto(key); setPhotoUrl(URL.createObjectURL(blob))
   }
 
+  // on-device AI: guess the category from the note while typing
+  const model = useMemo(() => learnModel(data.txns), [data.txns])
+  useEffect(() => {
+    if (!open || editing || (catId && !auto) || note.trim().length < 3) return
+    const ids = new Set(data.categories.filter((c) => !c.deleted && c.kind === type).map((c) => c.id))
+    const c = suggestCat(note, type, model, ids)
+    if (c && c !== catId) { setCatId(c); setAuto(true) }
+  }, [note]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const scan = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = ''
+    if (!f) return
+    setScanning(true)
+    try {
+      const blob = await compress(f)
+      const key = 'ph_' + uid(); await putPhoto(key, blob); setPhoto(key); setPhotoUrl(URL.createObjectURL(blob))
+      const r = await scanBill(blob, data.categories.filter((c) => !c.deleted))
+      if (r.type !== type) { setType(r.type); setMethod(r.type === 'income' ? 'Bank' : data.settings.defaultMethod || 'Paytm') }
+      if (r.amount) setExpr(String(r.amount))
+      if (r.note) setNote(r.note)
+      if (r.date) setDate(r.date)
+      if (r.catId) { setCatId(r.catId); setAuto(true) }
+      flash?.(r.amount ? `🤖 ${money(r.amount, true)}${r.note ? ' · ' + r.note : ''}` : '🤖 ' + t('Could not read the amount'))
+    } catch (ex) { flash?.('⚠️ ' + ex.message) }
+    setScanning(false)
+  }
+
   const amount = calc(expr)
   const hasOp = /[+\-×÷]/.test(expr.slice(1))
   const cats = useMemo(() => data.categories.filter((c) => !c.deleted && c.kind === type), [data.categories, type])
@@ -158,10 +189,10 @@ export default function AddSheet({ open, onClose, data, editing, onSave, onDelet
       {/* categories – horizontal scroll */}
       <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
         {cats.map((c) => (
-          <button key={c.id} onClick={() => setCatId(c.id)}
+          <button key={c.id} onClick={() => { setCatId(c.id); setAuto(false) }}
             className={`flex w-[70px] shrink-0 flex-col items-center gap-1 rounded-2xl p-2 transition active:scale-95 ${catId === c.id ? 'ring-2' : 'bg-slate-50 dark:bg-slate-800/60'}`}
             style={catId === c.id ? { background: c.color + '22', '--tw-ring-color': c.color } : {}}>
-            <span className="text-2xl">{c.icon}</span>
+            <span className="relative text-2xl">{c.icon}{auto && catId === c.id && <span className="absolute -right-3 -top-1 text-xs">✨</span>}</span>
             <span className="line-clamp-2 text-center text-[10px] font-medium leading-tight text-slate-600 dark:text-slate-300">{c.name}</span>
           </button>
         ))}
@@ -191,6 +222,12 @@ export default function AddSheet({ open, onClose, data, editing, onSave, onDelet
           📸 {t('Bill photo')}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={pickPhoto} />
         </label>
+        {hasAI() && (
+          <label className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white ${scanning ? 'animate-pulse bg-violet-400' : 'bg-gradient-to-r from-violet-600 to-fuchsia-600'}`}>
+            🤖 {scanning ? t('Reading…') : t('AI scan')}
+            <input type="file" accept="image/*" className="hidden" disabled={scanning} onChange={scan} />
+          </label>
+        )}
         {photoUrl && (
           <a href={photoUrl} target="_blank" rel="noreferrer" className="relative">
             <img src={photoUrl} alt="" className="h-9 w-9 rounded-lg object-cover ring-2 ring-indigo-400" />

@@ -104,13 +104,13 @@ export function useCount(target, ms = 700) {
 }
 
 // Live semicircle meter: spent vs income
-export function Gauge({ spent, income }) {
+export function Gauge({ spent, income, left: leftVal, label = 'Left this month', onTap }) {
   const R = 90, L = Math.PI * R
   const pct = income > 0 ? Math.min(1, spent / income) : spent > 0 ? 1 : 0
   const [p, setP] = useState(0)
   useEffect(() => { const t = setTimeout(() => setP(pct), 60); return () => clearTimeout(t) }, [pct])
   const color = pct < 0.6 ? '#34d399' : pct < 0.85 ? '#fbbf24' : '#f87171'
-  const left = useCount(income - spent)
+  const left = useCount(leftVal ?? income - spent)
   const ang = Math.PI * (1 - p)
   const nx = 110 + 90 * Math.cos(ang), ny = 110 - 90 * Math.sin(ang)
   return (
@@ -127,8 +127,8 @@ export function Gauge({ spent, income }) {
         <circle cx={nx} cy={ny} r="13" fill={color} opacity=".35" style={{ transition: 'all 1s cubic-bezier(.2,.8,.2,1)' }} />
         <circle cx={nx} cy={ny} r="7.5" fill="white" stroke={color} strokeWidth="4" style={{ transition: 'all 1s cubic-bezier(.2,.8,.2,1)' }} />
       </svg>
-      <div className="absolute inset-x-0 top-[44%] text-center">
-        <div className="text-[11px] font-semibold uppercase tracking-widest text-white/70">{t('Left this month')}</div>
+      <div className="absolute inset-x-0 top-[44%] text-center" onClick={onTap} role={onTap ? 'button' : undefined}>
+        <div className="text-[11px] font-semibold uppercase tracking-widest text-white/70">{t(label)}</div>
         <div className={`text-3xl font-extrabold tabular-nums ${left < 0 ? 'text-rose-200' : 'text-white'}`}>{money(left)}</div>
       </div>
       <div className="-mt-1 flex justify-between px-2 text-[11px] font-medium text-white/70">

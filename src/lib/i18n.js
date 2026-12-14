@@ -45,6 +45,28 @@ const HI = {
   'Remind on WhatsApp': 'WhatsApp पर याद दिलाएँ', Settled: 'चुकता', 'Mark settled': 'चुकता करें', 'Add udhaar': 'उधार जोड़ें',
   'Add item': 'सामान जोड़ें', 'Bought ✓': 'खरीद लिया ✓', 'Clear done': 'पूरे हटाएँ', Name: 'नाम', Amount: 'रकम', Phone: 'फ़ोन',
   'Due day of month': 'महीने की तारीख़', Cancel: 'रद्द करें', 'Create PDF': 'PDF बनाएँ', Share: 'शेयर',
+  // v1.6 wallets, goals, import, AI
+  Wallets: 'वॉलेट', 'Total balance': 'कुल बैलेंस', Match: 'मिलाएँ', Transfer: 'ट्रांसफ़र', Methods: 'तरीके', 'Actual balance in': 'असली बैलेंस –',
+  'Open the app, check this balance and type it here. Kharcha adds a small adjustment so both match.': 'ऐप में बैलेंस देखकर यहाँ लिखें। Kharcha छोटा सा adjustment जोड़कर दोनों बराबर कर देगा।',
+  Difference: 'फ़र्क', 'Match balance': 'बैलेंस मिलाएँ', From: 'से', To: 'में', 'Pick two different wallets': 'दो अलग वॉलेट चुनें',
+  'Which wallet does each payment method use?': 'हर पेमेंट तरीका किस वॉलेट से जाता है?', 'Transfers & adjustments': 'ट्रांसफ़र और adjustment',
+  'Tip: if your salary comes to the bank and you pay from Paytm UPI (same bank), set Bank and UPI to the same wallet.': 'टिप: अगर सैलरी बैंक में आती है और Paytm UPI उसी बैंक से चलता है, तो Bank और UPI को एक ही वॉलेट पर रखें।',
+  'Savings goals': 'बचत लक्ष्य', Goals: 'लक्ष्य', 'Kept aside for goals': 'लक्ष्यों के लिए अलग रखा', 'Free to spend': 'खर्च के लिए खाली', 'of balance': 'कुल बैलेंस',
+  'Add money': 'पैसा जोड़ें', Use: 'निकालें', 'New goal': 'नया लक्ष्य', 'Goal name': 'लक्ष्य का नाम', 'Target amount (₹)': 'लक्ष्य रकम (₹)', 'Target date (optional)': 'तारीख़ (वैकल्पिक)',
+  month: 'महीना', by: 'तक', 'Target date passed': 'तारीख़ निकल गई', 'Amount to use': 'कितना निकालें',
+  'Set a goal – phone, bike, trip… and keep money aside for it every month.': 'लक्ष्य बनाएँ – फ़ोन, बाइक, ट्रिप… और हर महीने उसके लिए पैसा अलग रखें।',
+  Import: 'इम्पोर्ट', 'Import statement': 'स्टेटमेंट इम्पोर्ट', 'How to get the Paytm statement': 'Paytm स्टेटमेंट कैसे निकालें', Tap: 'दबाएँ', 'top right': 'ऊपर दाएँ',
+  'Pick the dates and choose': 'तारीख़ें चुनें और चुनें', 'Choose that file here': 'वही फ़ाइल यहाँ चुनें', 'Choose Excel / CSV file': 'Excel / CSV फ़ाइल चुनें', 'Reading…': 'पढ़ रहा है…',
+  'Bank statements in Excel/CSV also work. The file is read only on this phone.': 'बैंक के Excel/CSV स्टेटमेंट भी चलेंगे। फ़ाइल सिर्फ़ इसी फ़ोन पर पढ़ी जाती है।',
+  Found: 'मिलीं', 'Already added': 'पहले से हैं', Selected: 'चुनी', 'New only': 'सिर्फ़ नई', All: 'सब', 'Select new': 'नई चुनें', None: 'कोई नहीं', dup: 'डुप्लिकेट', Back: 'वापस', entries: 'एंट्री',
+  'entries imported': 'एंट्री इम्पोर्ट हुईं', 'Categories are picked by on-device AI from your past entries – change any you like.': 'कैटेगरी आपकी पुरानी एंट्री से on-device AI ने चुनी हैं – चाहें तो बदलें।',
+  'Kharcha AI': 'Kharcha AI', 'Ask AI': 'AI से पूछें', 'AI assistant': 'AI सहायक', 'On-device AI (offline)': 'On-device AI (ऑफ़लाइन)', 'Ask AI about your money': 'अपने पैसों के बारे में AI से पूछें',
+  'Uses Google Gemini with your own free key. Your key stays only on this phone. When you ask, a summary of your entries is sent to Google to answer.': 'आपकी अपनी free Google Gemini key से चलता है। Key सिर्फ़ इसी फ़ोन पर रहती है। सवाल पूछने पर आपकी एंट्री का सारांश जवाब के लिए Google को भेजा जाता है।',
+  Open: 'खोलें', 'Sign in with Google → “Create API key”': 'Google से sign in → “Create API key”', 'Copy the key and paste it below': 'Key copy करके नीचे paste करें',
+  'Checking…': 'जाँच रहा है…', 'Save & turn on AI': 'सेव करें और AI चालू करें', 'Gemini AI chat': 'Gemini AI चैट', Key: 'Key', Remove: 'हटाएँ',
+  'Ask anything about your spending…': 'अपने खर्च के बारे में कुछ भी पूछें…', 'AI scan': 'AI स्कैन', 'Could not read the amount': 'रकम नहीं पढ़ पाया',
+  'Bills due': 'बाकी बिल', Free: 'खाली', 'Add to Bills': 'बिल में जोड़ें', 'added to Bills': 'बिल में जुड़ गया',
+  'Wallets & balance match': 'वॉलेट और बैलेंस मिलान', 'Import Paytm / bank statement': 'Paytm / बैंक स्टेटमेंट इम्पोर्ट', 'Expense saved 💸': 'खर्च सेव हुआ 💸', 'Income added 💰': 'आय जुड़ी 💰',
 }
 
 export const t = (s) => (LANG === 'hi' && HI[s]) || s

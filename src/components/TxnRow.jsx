@@ -5,7 +5,9 @@ const OPEN = -144
 
 // Row with swipe-left actions (Edit / Delete). Tap = edit.
 export default function TxnRow({ t, cat, onClick, onDelete }) {
-  const inc = t.type === 'income'
+  const inc = t.type === 'income' || (t.type === 'adjust' && t.amount > 0)
+  const special = t.type === 'transfer' || t.type === 'adjust'
+  if (special) cat = { icon: t.type === 'transfer' ? '🔁' : '⚖️', color: '#64748b', name: t.type === 'transfer' ? 'Transfer' : 'Balance match' }
   const [dx, setDx] = useState(0)
   const [anim, setAnim] = useState(true)
   const s = useRef(null)
@@ -56,7 +58,7 @@ export default function TxnRow({ t, cat, onClick, onDelete }) {
           <div className="truncate text-xs text-slate-500">{t.note ? cat?.name + ' · ' : ''}{t.method}</div>
         </div>
         <div className={`font-bold tabular-nums ${inc ? 'text-emerald-600' : 'text-slate-900 dark:text-white'}`}>
-          {inc ? '+' : '−'}{money(t.amount, true)}
+          {t.type === 'transfer' ? '⇄ ' : inc ? '+' : '−'}{money(Math.abs(t.amount), true)}
         </div>
       </div>
     </div>

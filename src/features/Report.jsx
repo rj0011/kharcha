@@ -46,7 +46,7 @@ const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r) }
 
 async function buildReport(data, catMap, range, label) {
   const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN')
-  const tx = data.txns.filter((t) => !t.deleted && inRange(t.date, range)).sort((a, b) => a.date.localeCompare(b.date))
+  const tx = data.txns.filter((t) => !t.deleted && (t.type === 'expense' || t.type === 'income') && inRange(t.date, range)).sort((a, b) => a.date.localeCompare(b.date))
   const exp = tx.filter((t) => t.type === 'expense'), inc = tx.filter((t) => t.type === 'income')
   const spent = sum(exp), income = sum(inc)
   const byCat = {}; for (const t of exp) byCat[t.catId] = (byCat[t.catId] || 0) + t.amount

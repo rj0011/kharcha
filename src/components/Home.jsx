@@ -8,6 +8,7 @@ import { UpcomingBills } from '../features/billsCore'
 import { StreakCard } from '../features/Streak'
 import { t } from '../lib/i18n'
 import { cycleRange, weekRange, today, inRange, sum, money, fmtDate, daysBetween, parseYmd } from '../lib/store'
+import { cycleSummary, WALLETS } from '../lib/wallets'
 
 function Stat({ label, value, sub, icon, tone = 'slate' }) {
   const v = useCount(value)
@@ -34,9 +35,11 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
     const cExp = exp.filter((t) => inRange(t.date, cyc))
     const cInc = inc.filter((t) => inRange(t.date, cyc))
     const salaryIn = cInc.some((t) => t.catId === 'salary')
-    const incomeCycle = sum(cInc) + (salaryIn ? 0 : +s.salary || 0) // expected salary if not yet added
+    // "Left" = real money in your wallets (matches Paytm/bank), not salary − spent
+    const cs = cycleSummary(data)
+    const incomeCycle = sum(cInc)
     const spentCycle = sum(cExp)
-    const budgetBase = +s.monthlyBudget > 0 ? +s.monthlyBudget : incomeCycle
+    const budgetBase = cs.base
     const daysLeft = daysBetween(td, cyc.end)
     const byCat = {}
     for (const t of cExp) byCat[t.catId] = (byCat[t.catId] || 0) + t.amount
@@ -44,12 +47,12 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
       today: sum(exp.filter((t) => t.date === td)),
       week: sum(exp.filter((t) => inRange(t.date, wk))),
       spentCycle, incomeCycle, budgetBase, salaryIn, daysLeft,
-      wallet: (+s.openingBalance || 0) + sum(inc) - sum(exp),
-      perDay: Math.max(0, (budgetBase - spentCycle) / Math.max(1, daysLeft)),
+      wallet: cs.total, bal: cs.bal, bills: cs.bills, goals: cs.goals, free: cs.free,
+      perDay: cs.perDay,
       avgDay: spentCycle / Math.max(1, daysBetween(cyc.start, td)),
       byCat,
     }
-  }, [live, cyc.start, cyc.end, wk.start, td, s.salary, s.monthlyBudget, s.openingBalance])
+  }, [data, live, cyc.start, cyc.end, wk.start, td])
 
   const recent = [...live].sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt).slice(0, 6)
   const budgets = data.categories.filter((c) => !c.deleted && c.kind === 'expense' && (c.budget > 0 || m.byCat[c.id]))
@@ -69,14 +72,20 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
             <div className="text-sm text-white/80">{greet}{s.name ? ', ' + s.name : ''} 👋</div>
             <div className="text-xs text-white/60">{fmtDate(cyc.start)} – {fmtDate(cyc.end)} · {m.daysLeft} {t('days left')}</div>
           </div>
-          <div className="text-right">
-            <div className="text-[10px] uppercase tracking-widest text-white/60">{t('Wallet balance')}</div>
-            <div className="font-bold tabular-nums">{money(m.wallet)}</div>
-          </div>
+          <button onClick={() => openPage('ai')} className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-xs font-bold backdrop-blur active:scale-95">✨ AI</button>
         </div>
         <div className="relative mt-2">
-          <Gauge spent={m.spentCycle} income={m.budgetBase} />
+          <Gauge spent={m.spentCycle} income={m.budgetBase} left={m.wallet} onTap={() => openPage('wallets')} />
         </div>
+        <button onClick={() => openPage('wallets')} className="relative mt-1 flex w-full items-center justify-center gap-1.5 text-[11px] font-semibold">
+          {WALLETS.map((w) => <span key={w.id} className="rounded-full bg-white/15 px-2 py-1 tabular-nums">{w.icon} {money(m.bal[w.id])}</span>)}
+          <span className="rounded-full bg-white px-2 py-1 text-indigo-700">{t('Match')}</span>
+        </button>
+        {(m.bills > 0 || m.goals > 0) && (
+          <div className="relative mt-1.5 text-center text-[11px] text-white/75">
+            {m.bills > 0 && <>🧾 {t('Bills due')} {money(m.bills)} · </>}{m.goals > 0 && <>🎯 {t('Goals')} {money(m.goals)} · </>}{t('Free')} <b className="text-white">{money(m.free)}</b>
+          </div>
+        )}
         <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-white/15 p-2"><div className="text-[10px] uppercase text-white/70">{t('Income')}</div><div className="text-sm font-bold">{money(m.incomeCycle)}</div></div>
           <div className="rounded-2xl bg-white/15 p-2"><div className="text-[10px] uppercase text-white/70">{t('Spent')}</div><div className="text-sm font-bold">{money(m.spentCycle)}</div></div>
@@ -110,7 +119,7 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
       <QuickAdd data={data} catMap={catMap} update={update} addTxn={addTxn} undoAdd={undoAdd} flash={flash} />
 
       <div className="grid grid-cols-4 gap-2">
-        {[['bills', '🧾', 'Bills'], ['udhaar', '🤝', 'Udhaar'], ['shopping', '🛒', 'Shopping'], ['report', '📊', 'Report']].map(([id, ic, label]) => (
+        {[['wallets', '👛', 'Wallets'], ['goals', '🎯', 'Goals'], ['import', '📥', 'Import'], ['ai', '✨', 'Ask AI'], ['bills', '🧾', 'Bills'], ['udhaar', '🤝', 'Udhaar'], ['shopping', '🛒', 'Shopping'], ['report', '📊', 'Report']].map(([id, ic, label]) => (
           <button key={id} onClick={() => openPage(id)} className="flex flex-col items-center gap-1 rounded-3xl bg-white py-3 shadow-sm ring-1 ring-slate-200/60 transition active:scale-95 dark:bg-slate-900 dark:ring-slate-800">
             <span className="text-2xl">{ic}</span>
             <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{t(label)}</span>
@@ -126,7 +135,7 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
 
       <StreakCard data={data} update={update} streak={streak} earned={earned} onOpen={() => openPage('badges')} />
 
-      <Insights data={data} catMap={catMap} />
+      <Insights data={data} catMap={catMap} update={update} flash={flash} />
 
       <Card className="p-4">
         <div className="mb-3 flex items-center justify-between">
