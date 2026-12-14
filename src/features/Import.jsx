@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Sheet, Btn, Chip } from '../components/ui'
 import { METHODS, uid, now, money, fmtDate } from '../lib/store'
 import { readStatement } from '../lib/statement'
+import { isAndroMoney, parseAndroMoney } from '../lib/andromoney'
 import { learnModel, suggestCat } from '../lib/smart'
 import { t } from '../lib/i18n'
 
@@ -11,6 +12,7 @@ export default function ImportPage({ open, onClose, data, update, flash }) {
   const [err, setErr] = useState('')
   const [method, setMethod] = useState('Paytm')
   const [show, setShow] = useState('new')
+  const [amCats, setAmCats] = useState(null)
   const fileRef = useRef()
   const cats = data.categories.filter((c) => !c.deleted)
 
@@ -19,7 +21,10 @@ export default function ImportPage({ open, onClose, data, update, flash }) {
     if (!f) return
     setBusy(true); setErr('')
     try {
-      const list = await readStatement(f)
+      let list, am = null
+      const head = /\.csv$/i.test(f.name) ? await f.text() : ''
+      if (head && isAndroMoney(head)) { am = parseAndroMoney(head, cats); list = am.list } else list = await readStatement(f)
+      setAmCats(am ? am.newCats : null)
       const live = data.txns.filter((x) => !x.deleted)
       const refs = new Set(live.map((x) => x.ref).filter(Boolean))
       const seen = new Map()
@@ -31,6 +36,7 @@ export default function ImportPage({ open, onClose, data, update, flash }) {
         const k = `${r.date}|${r.type}|${r.amount}`
         let dup = r.ref && refs.has(r.ref)
         if (!dup && seen.get(k)) { dup = true; seen.set(k, seen.get(k) - 1) }
+        if (am) return { ...r, key: uid(), dup, on: !dup, ai: false }
         const catId = tagCat(r.tag, r.type) || suggestCat(r.raw || r.note, r.type, model, ids) || (r.type === 'income' ? 'otherin' : 'other')
         return { ...r, key: uid(), catId, dup, on: !dup, ai: !tagCat(r.tag, r.type) && catId !== 'other' && catId !== 'otherin' }
       }).sort((a, b) => b.date.localeCompare(a.date))
@@ -45,8 +51,9 @@ export default function ImportPage({ open, onClose, data, update, flash }) {
   const doImport = () => {
     if (!sel.length) return
     const tm = now()
-    const add = sel.map((r, i) => ({ id: uid(), type: r.type, amount: r.amount, catId: r.catId, method, date: r.date, note: r.note, ref: r.ref || undefined, imported: true, createdAt: tm + i, updatedAt: tm + i }))
-    update((d) => ({ ...d, txns: [...d.txns, ...add] }))
+    const add = sel.map((r, i) => ({ id: uid(), type: r.type, amount: r.amount, catId: r.catId, method: amCats ? 'Bank' : method, date: r.date, note: r.note, ref: r.ref || undefined, imported: true, ...(amCats ? { noWallet: true } : {}), createdAt: tm + i, updatedAt: tm + i }))
+    const nc = (amCats || []).filter((c) => !data.categories.some((x) => x.id === c.id)).map((c) => ({ ...c, updatedAt: tm }))
+    update((d) => ({ ...d, categories: [...d.categories, ...nc], txns: [...d.txns, ...add] }))
     flash(`📥 ${add.length} ${t('entries imported')}`)
     setRows(null); onClose()
   }
@@ -97,7 +104,7 @@ export default function ImportPage({ open, onClose, data, update, flash }) {
                   <div className="flex items-center gap-1 text-[11px] text-slate-500">
                     <span>{fmtDate(r.date)}</span>{r.dup && <span className="rounded bg-amber-100 px-1 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">{t('dup')}</span>}
                     <select value={r.catId} onChange={(e) => set(r.key, { catId: e.target.value, ai: false })} className="ml-1 max-w-[140px] truncate rounded-lg bg-slate-100 px-1 py-0.5 text-[11px] dark:bg-slate-800 dark:text-slate-200">
-                      {cats.filter((c) => c.kind === r.type).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+                      {[...cats, ...(amCats || [])].filter((c) => c.kind === r.type).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
                     </select>
                     {r.ai && <span title="AI">✨</span>}
                   </div>

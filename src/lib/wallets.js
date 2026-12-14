@@ -20,7 +20,7 @@ function compute(data, map) {
   const bal = Object.fromEntries(WALLETS.map((w) => [w.id, 0]))
   bal[map[s.defaultMethod] || 'paytm'] += +s.openingBalance || 0
   for (const t of data.txns) {
-    if (t.deleted) continue
+    if (t.deleted || t.noWallet) continue
     const a = +t.amount || 0
     if (t.type === 'income') bal[walletOfTxn(t, map)] += a
     else if (t.type === 'expense') bal[walletOfTxn(t, map)] -= a
