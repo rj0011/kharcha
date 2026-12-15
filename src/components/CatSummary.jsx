@@ -38,11 +38,11 @@ export default function CatSummary({ txns, catMap, prevTxns, range, period, cat,
 
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2.5 text-white">
+      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-slate-700 dark:border-slate-800 dark:text-slate-200">
         <div className="text-xs font-bold uppercase tracking-wide">📊 {t('Category summary')}</div>
-        <div className="flex rounded-full bg-white/20 p-0.5 text-[11px] font-bold">
+        <div className="flex rounded-full bg-slate-100 p-0.5 dark:bg-slate-800 text-[11px] font-bold">
           {[['expense', t('Spent')], ['income', t('Received')]].map(([v, l]) =>
-            <button key={v} onClick={() => setMode(v)} className={`rounded-full px-2.5 py-0.5 ${mode === v ? 'bg-white text-indigo-700' : ''}`}>{l}</button>)}
+            <button key={v} onClick={() => setMode(v)} className={`rounded-full px-2.5 py-0.5 ${mode === v ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'}`}>{l}</button>)}
         </div>
       </div>
 
@@ -95,7 +95,7 @@ export default function CatSummary({ txns, catMap, prevTxns, range, period, cat,
           <div className="h-28">
             <ResponsiveContainer>
               <BarChart data={trend} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
-                <defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d946ef" /><stop offset="1" stopColor="#6366f1" /></linearGradient></defs>
+                <defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#818cf8" /><stop offset="1" stopColor="#a5b4fc" /></linearGradient></defs>
                 <XAxis dataKey="k" tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
                 <Tooltip cursor={{ fill: 'rgba(99,102,241,.08)' }} formatter={(v) => money(v)} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
                 <Bar dataKey="v" fill="url(#kg)" radius={[6, 6, 0, 0]} />

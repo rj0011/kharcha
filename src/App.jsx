@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import Home from './components/Home'
 import History from './components/History'
 const Reports = lazy(() => import('./components/Reports'))
+const Onboard = lazy(() => import('./components/Onboard'))
 import More from './components/More'
 import AddSheet from './components/AddSheet'
 import { loadData, saveData, mergeData, uid, now, today } from './lib/store'
@@ -37,8 +38,11 @@ export default function App() {
   setLang(data.settings.lang)
   const [page, setPage] = useState(null) // bills | udhaar | shopping | report | badges
   const [tab, setTab] = useState('home')
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => { const f = () => setOnline(navigator.onLine); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }, [])
   const [section, setSection] = useState(null)
-  const [sheet, setSheet] = useState({ open: false, editing: null, type: null })
+  const [sheet, setSheet] = useState(() => { const a = new URLSearchParams(location.search).get('a'); return a === 'add' || a === 'income' ? { open: true, editing: null, type: a === 'add' ? 'expense' : 'income' } : { open: false, editing: null, type: null } })
+  useEffect(() => { const a = new URLSearchParams(location.search).get('a'); if (a === 'history' || a === 'reports') setTab(a); if (a) history.replaceState(null, '', location.pathname) }, [])
   const [toast, setToast] = useState('')
   const [sync, setSync] = useState({
     connected: drive.wasConnected(), tokenOk: drive.hasValidToken(), status: 'idle', error: '',
@@ -215,7 +219,8 @@ export default function App() {
       <main key={tab} className="anim-fade px-4 pb-32">
         {tab === 'home' && <Home data={viewData} catMap={catMap} onEdit={edit} onDelete={delTxn} onAddSalary={addSalary} goto={goto}
           update={update} addTxn={saveTxn} undoAdd={undoAdd} flash={flash} streak={streak} earned={earned} openPage={setPage}
-          onAdd={() => setSheet({ open: true, editing: null, type: 'expense' })} />}
+          onAdd={() => setSheet({ open: true, editing: null, type: 'expense' })}
+          onQuick={(catId) => setSheet({ open: true, editing: null, type: 'expense', preset: { type: 'expense', catId } })} />}
         {tab === 'history' && <History data={viewData} catMap={catMap} onEdit={edit} onDelete={delTxn} />}
         {tab === 'reports' && (
           <Suspense fallback={<div className="py-20 text-center text-sm text-slate-400">Loading reports…</div>}>
@@ -232,7 +237,7 @@ export default function App() {
         <div className="mx-3 mb-3 flex items-center justify-around rounded-[26px] bg-white/90 px-2 py-2 shadow-2xl shadow-slate-900/10 ring-1 ring-slate-200 backdrop-blur dark:bg-slate-900/90 dark:ring-slate-800">
           {TABS.map((t) => t.id === 'add' ? (
             <button key="add" aria-label="Add expense" onClick={() => setSheet({ open: true, editing: null, type: 'expense' })}
-              className="-mt-9 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-xl shadow-indigo-500/40 ring-4 ring-slate-100 transition active:scale-95 dark:ring-slate-950">
+              className="-mt-9 grid h-16 w-16 place-items-center rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-500/40 ring-4 ring-slate-100 transition active:scale-95 dark:ring-slate-950">
               <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           ) : (
@@ -262,6 +267,8 @@ export default function App() {
 
       {locked && <LockScreen onUnlock={() => { sessionStorage.setItem('kh_unlocked', '1'); setLocked(false) }} />}
 
+      <Suspense fallback={null}><Onboard data={data} update={update} /></Suspense>
+      {!online && <div className="fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full bg-slate-900/90 px-3 py-1 text-[11px] font-bold text-white shadow">📴 {t('Offline – data is safe on this phone')}</div>}
       {toast && (
         <div className="fixed inset-x-0 bottom-28 z-[60] flex justify-center px-6 anim-pop">
           <div className="flex items-center gap-3 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xl dark:bg-white dark:text-slate-900">

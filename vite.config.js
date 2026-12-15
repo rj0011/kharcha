@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // base: './' => kisi bhi GitHub repo naam par chal jayega
 export default defineConfig({
+  build: { rollupOptions: { output: { manualChunks: { react: ['react', 'react-dom'], charts: ['recharts'] } } } },
   base: './',
   build: { chunkSizeWarningLimit: 1000 },
   plugins: [
@@ -28,6 +29,12 @@ export default defineConfig({
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ],
+        shortcuts: [
+          { name: 'Add expense', short_name: '+ Kharcha', url: './?a=add', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'Add income', short_name: '+ Income', url: './?a=income', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'History', short_name: 'History', url: './?a=history', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
+          { name: 'Reports', short_name: 'Reports', url: './?a=reports', icons: [{ src: 'pwa-192.png', sizes: '192x192' }] }
         ]
       },
       workbox: {

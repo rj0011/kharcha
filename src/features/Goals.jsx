@@ -47,10 +47,10 @@ export default function GoalsPage({ open, onClose, data, update, flash }) {
 
   return (
     <Sheet open={open} onClose={onClose} title={`🎯 ${t('Savings goals')}`}>
-      <div className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white">
-        <div className="text-[11px] uppercase tracking-widest text-white/75">{t('Kept aside for goals')}</div>
+      <div className="rounded-3xl bg-emerald-50 p-4 text-emerald-900 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-100 dark:ring-emerald-500/20">
+        <div className="text-[11px] uppercase tracking-widest opacity-70">{t('Kept aside for goals')}</div>
         <div className="text-3xl font-extrabold tabular-nums">{money(kept)}</div>
-        <div className="text-xs text-white/80">{t('Free to spend')}: {money(total - kept)} · {t('of balance')} {money(total)}</div>
+        <div className="text-xs opacity-70">{t('Free to spend')}: {money(total - kept)} · {t('of balance')} {money(total)}</div>
       </div>
 
       <div className="mt-3 space-y-2">

@@ -36,8 +36,8 @@ export default function WalletsPage({ open, onClose, data, update, addTxn, flash
 
   return (
     <Sheet open={open} onClose={onClose} title={`👛 ${t('Wallets')}`}>
-      <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 p-4 text-white">
-        <div className="text-[11px] uppercase tracking-widest text-white/70">{t('Total balance')}</div>
+      <div className="rounded-3xl bg-indigo-50 p-4 text-indigo-900 ring-1 ring-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-100 dark:ring-indigo-500/20">
+        <div className="text-[11px] uppercase tracking-widest opacity-70">{t('Total balance')}</div>
         <div className="text-3xl font-extrabold tabular-nums">{money(total)}</div>
       </div>
       <div className="mt-3 space-y-2">

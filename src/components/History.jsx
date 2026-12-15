@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { t } from '../lib/i18n'
 import { Card, Chip, Empty } from './ui'
 import TxnRow from './TxnRow'
 import Calendar from './Calendar'
-import CatSummary from './CatSummary'
+import { lazy, Suspense } from 'react'
+const CatSummary = lazy(() => import('./CatSummary'))
 import { Seg } from './ui'
 import { today, ymd, addDays, parseYmd, fmtDate, cycleRange, inRange, sum, money, dayLabel, METHODS } from '../lib/store'
 
@@ -34,6 +35,11 @@ export default function History({ data, catMap, onEdit, onDelete }) {
   const range = useMemo(() => rangeFor(off), [period, off, from, to, sd])
   const prevRange = useMemo(() => (['day', 'month', 'year'].includes(period) ? rangeFor(off - 1) : null), [period, off, sd])
   const pick = (p) => { setPeriod(p); setOff(0) }
+  const tx0 = useRef(null)
+  const swipe = { onTouchStart: (e) => { tx0.current = [e.touches[0].clientX, e.touches[0].clientY] }, onTouchEnd: (e) => {
+    if (!tx0.current || !range.label) return
+    const dx = e.changedTouches[0].clientX - tx0.current[0], dy = e.changedTouches[0].clientY - tx0.current[1]; tx0.current = null
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { navigator.vibrate?.(6); if (dx < 0 && off < 0) setOff(off + 1); if (dx > 0 && canPrev) setOff(off - 1) } } }
 
   // month-wise totals (Year view) and year-wise totals (All view)
   const live = useMemo(() => data.txns.filter((t) => !t.deleted && (t.type === 'expense' || t.type === 'income')), [data.txns])
@@ -63,6 +69,7 @@ export default function History({ data, catMap, onEdit, onDelete }) {
   const periodTx = useMemo(() => live.filter((x) => inRange(x.date, range) && (!method || x.method === method)), [live, range, method])
   const prevTx = useMemo(() => (prevRange ? live.filter((x) => inRange(x.date, prevRange) && (!method || x.method === method)) : []), [live, prevRange, method])
 
+  const tags = useMemo(() => { const m = {}; for (const x of live) for (const g of (x.note || '').match(/#[\p{L}\d_]+/gu) || []) m[g.toLowerCase()] = (m[g.toLowerCase()] || 0) + 1; return Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 12) }, [live])
   const list = useMemo(() => {
     const ql = q.toLowerCase()
     return data.txns
@@ -87,7 +94,7 @@ export default function History({ data, catMap, onEdit, onDelete }) {
   if (view === 'cal') return <div className="space-y-3">{toggle}<Calendar data={data} catMap={catMap} onEdit={onEdit} onDelete={onDelete} /></div>
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" {...swipe}>
       {toggle}
       <div className="flex gap-2 overflow-x-auto no-scrollbar">
         {[['day', 'Daily'], ['month', 'Monthly'], ['year', 'Yearly'], ['all', 'All'], ['custom', 'Custom']].map(([v, l]) =>
@@ -108,6 +115,7 @@ export default function History({ data, catMap, onEdit, onDelete }) {
       )}
       <input placeholder="🔍  Search note, category, amount" value={q} onChange={(e) => setQ(e.target.value)}
         className="w-full rounded-2xl bg-white dark:bg-slate-900 px-4 py-3 text-sm dark:text-white outline-none ring-1 ring-slate-200 dark:ring-slate-800 focus:ring-2 focus:ring-indigo-500" />
+      {tags.length > 0 && <div className="flex gap-1.5 overflow-x-auto no-scrollbar">{tags.map((g) => <Chip key={g} active={q.toLowerCase() === g} onClick={() => setQ(q.toLowerCase() === g ? '' : g)}>{g}</Chip>)}</div>}
       <div className="grid grid-cols-3 gap-2">
         <select value={type} onChange={(e) => setType(e.target.value)} className="rounded-2xl bg-white dark:bg-slate-900 px-3 py-2 text-sm dark:text-white ring-1 ring-slate-200 dark:ring-slate-800">
           <option value="">{t('All types')}</option><option value="expense">Expense</option><option value="income">Income</option>
@@ -127,7 +135,7 @@ export default function History({ data, catMap, onEdit, onDelete }) {
         <Card className="p-3"><div className="text-[11px] font-semibold uppercase text-slate-500">{t('Received')}</div><div className="text-lg font-extrabold text-emerald-600 tabular-nums">{money(inc, true)}</div></Card>
       </div>
 
-      <CatSummary txns={periodTx} prevTxns={prevTx} catMap={catMap} range={range} period={period} cat={cat} onCat={setCat} />
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />}><CatSummary txns={periodTx} prevTxns={prevTx} catMap={catMap} range={range} period={period} cat={cat} onCat={setCat} /></Suspense>
 
       {buckets.length > 0 && (
         <Card className="overflow-hidden">

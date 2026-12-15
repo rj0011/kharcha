@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../lib/i18n'
+import { dailyCatIds } from '../lib/daily'
 import { Card, Sheet, Input, Btn, Seg, Chip } from './ui'
 import { COLORS, METHODS, uid, now, money, toCSV, download, today, mergeData } from '../lib/store'
 import { getClientId, setClientId } from '../lib/drive'
@@ -40,6 +41,7 @@ function CatEditor({ open, onClose, cat, onSave, onDelete }) {
           {COLORS.map((col) => <button key={col} onClick={() => setC({ ...c, color: col })} className={`h-8 w-8 rounded-full ${c.color === col ? 'ring-4 ring-offset-2 dark:ring-offset-slate-900' : ''}`} style={{ background: col, '--tw-ring-color': col + '66' }} />)}
         </div>
         {c.kind === 'expense' && <Input label="Monthly budget (0 = none)" inputMode="numeric" value={c.budget || ''} onChange={(e) => setC({ ...c, budget: +e.target.value.replace(/\D/g, '') || 0 })} />}
+        {c.kind === 'expense' && <Input label="Daily limit (0 = none)" inputMode="numeric" value={c.daily || ''} onChange={(e) => setC({ ...c, daily: +e.target.value.replace(/\D/g, '') || 0 })} />}
         <div className="flex gap-2">
           {cat?.name && <Btn variant="danger" onClick={() => { if (confirm('Delete category? Old entries stay.')) { onDelete(c); onClose() } }}>Delete</Btn>}
           <Btn className="flex-1" disabled={!c.name.trim()} onClick={() => { onSave({ ...c, name: c.name.trim(), updatedAt: now() }); onClose() }}>Save</Btn>
@@ -81,25 +83,35 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
   }
   const liveCats = data.categories.filter((c) => !c.deleted)
   const usedIds = new Set([...data.txns.filter((x) => !x.deleted).map((x) => x.catId), ...(data.bills || []).filter((x) => !x.deleted).map((x) => x.catId), ...(data.favs || []).filter((x) => !x.deleted).map((x) => x.catId)])
+  const dIds = dailyCatIds(data)
+  const toggleDaily = (id) => update((d) => { const cur = dailyCatIds(d); const nx = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-6); return { ...d, settings: { ...d.settings, dailyCats: nx, updatedAt: now() } } })
   const unused = liveCats.filter((c) => !usedIds.has(c.id) && !(c.budget > 0) && c.id !== 'other' && c.id !== 'otherin')
   const removeUnused = () => { const ids = new Set(unused.map((c) => c.id)); const tm = now(); update((d) => ({ ...d, categories: d.categories.map((c) => (ids.has(c.id) ? { ...c, deleted: true, updatedAt: tm } : c)) })); flash(`🧹 ${ids.size} ${t('unused categories removed')}`) }
   const syncSub = sync.connected ? (sync.status === 'syncing' ? 'Syncing…' : sync.error ? '⚠️ ' + sync.error : sync.last ? 'Last synced ' + new Date(sync.last).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }) : 'Connected') : 'Not connected – data only on this phone'
 
   return (
     <div className="space-y-4">
+      <div className="-mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t('Money')}</div>
       <Card className="overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
         <Row icon="💼" title={t('Salary & balance')} sub={`${money(s.salary)} on day ${s.salaryDay} · Opening ${money(s.openingBalance)}`} onClick={() => { setForm(s); setSalaryOpen(true) }} />
         <Row icon="👛" title={t('Wallets & balance match')} sub="Paytm · Bank · Cash, transfers" onClick={() => openPage('wallets')} />
-        <Row icon="✨" title={t('AI assistant')} sub="On-device insights + Gemini chat & bill scan" onClick={() => openPage('ai')} />
         <Row icon="🎯" title={t('Savings goals')} sub={`${(data.goals || []).filter((g) => !g.deleted).length} goals`} onClick={() => openPage('goals')} />
-        <Row icon="📥" title={t('Import Paytm / bank statement')} sub="Excel or CSV – auto categories, skips duplicates" onClick={() => openPage('import')} />
         <Row icon="🗂️" title={t('Categories & budgets')} sub={`${liveCats.length} categories`} onClick={() => setCatsOpen(true)} />
+        <Row icon="🧾" title={t('Bills')} sub="Rent, EMI, recharge reminders" onClick={() => openPage('bills')} />
+        <Row icon="🤝" title={t('Udhaar')} sub="Money lent / borrowed" onClick={() => openPage('udhaar')} />
+        <Row icon="🛒" title={t('Shopping')} sub="Shopping list" onClick={() => openPage('shopping')} />
+      </Card>
+      <div className="-mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t('Data & sync')}</div>
+      <Card className="overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+        <Row icon="📥" title={t('Import Paytm / bank statement')} sub="Excel or CSV – auto categories, skips duplicates" onClick={() => openPage('import')} />
         <Row icon="☁️" title={t('Google Drive sync')} sub={syncSub} onClick={() => setDriveOpen(true)}
           right={<span className={`h-2.5 w-2.5 rounded-full ${sync.connected ? (sync.error ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-300'}`} />} />
+      </Card>
+      <div className="-mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-500">{t('Settings')}</div>
+      <Card className="overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+        <Row icon="✨" title={t('AI assistant')} sub="On-device insights + Gemini chat & bill scan" onClick={() => openPage('ai')} />
         <Row icon="🔒" title={t('App lock')} sub={getLock().enabled ? (getLock().bioId ? 'Pattern + fingerprint ON' : 'Pattern ON') : 'Off – add pattern / fingerprint'} onClick={() => setLockOpen(true)}
           right={<span className={`h-2.5 w-2.5 rounded-full ${getLock().enabled ? 'bg-emerald-500' : 'bg-slate-300'}`} />} />
-      </Card>
-      <Card className="overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
         <Row icon="⏰" title={t('Daily reminder')} sub="Add a 9 PM daily reminder in Google Calendar" onClick={() => {
           const d = new Date(); d.setHours(21, 0, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1)
           const f = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
@@ -133,6 +145,7 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
         <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">🌐 {t('Language')}</div>
         <Seg value={s.lang || 'en'} onChange={setLangPref} options={[{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिंदी' }]} />
         <div className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">{t('Appearance')}</div>
+        <button onClick={() => { const on = document.documentElement.classList.toggle('big'); localStorage.setItem('kh_big', on ? '1' : '') }} className="mb-2 w-full rounded-2xl bg-indigo-50 px-3 py-2.5 text-sm font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200">🔠 {t('Big text mode (on/off)')}</button>
         <Seg value={s.theme} onChange={setTheme} options={[{ value: 'light', label: '☀️ Light' }, { value: 'dark', label: '🌙 Dark' }, { value: 'system', label: '📱 Auto' }]} />
         <div className="mt-4 mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t('Default payment method')}</div>
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
@@ -171,6 +184,7 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
 
       {/* Categories sheet */}
       <Sheet open={catsOpen} onClose={() => setCatsOpen(false)} title="Categories & budgets">
+        <p className="mb-2 text-[11px] text-slate-500">⭐ {t('Tap the star to keep a category highlighted on Home as a daily spend')}</p>
         {unused.length > 0 && <button onClick={removeUnused} className="mb-3 w-full rounded-2xl bg-rose-50 px-3 py-2.5 text-sm font-bold text-rose-600 dark:bg-rose-500/10">🧹 {t('Remove unused categories')} ({unused.length}): {unused.map((c) => c.icon).join(' ')}</button>}
         {['expense', 'income'].map((k) => (
           <div key={k} className="mb-4">
@@ -183,6 +197,7 @@ export default function More({ data, update, sync, onConnect, onSync, onDisconne
                     <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{c.name}</span>
                     {c.budget > 0 && <span className="block text-[11px] text-slate-500">Budget {money(c.budget)}</span>}
                   </span>
+                  {k === 'expense' && <span role="button" aria-label="Daily" onClick={(e) => { e.stopPropagation(); toggleDaily(c.id) }} className={`text-lg ${dIds.includes(c.id) ? '' : 'opacity-25 grayscale'}`}>⭐</span>}
                 </button>
               ))}
             </div>

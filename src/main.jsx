@@ -12,7 +12,9 @@ if ('serviceWorker' in navigator) {
   let reloaded = false
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload() } })
 }
-window.APP_VERSION = '1.6.5'
+window.APP_VERSION = '2.5.0'
+if (localStorage.getItem('kh_big')) document.documentElement.classList.add('big')
+if (localStorage.getItem('kh_hide')) document.documentElement.classList.add('hide-amt')
 
 // Capture Chrome's install prompt so the app can show its own "Install" button
 window.addEventListener('beforeinstallprompt', (e) => {

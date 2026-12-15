@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '../lib/i18n'
 import { money } from '../lib/store'
 
@@ -17,11 +17,16 @@ export function Sheet({ open, onClose, title, children }) {
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [open, onClose])
+  const [dy, setDy] = useState(0); const y0 = useRef(null)
+  useEffect(() => { if (open) setDy(0) }, [open])
   if (!open) return null
+  const ts = (e) => { const el = e.currentTarget; y0.current = el.scrollTop <= 0 ? e.touches[0].clientY : null }
+  const tm = (e) => { if (y0.current === null) return; const d = e.touches[0].clientY - y0.current; setDy(d > 0 ? d : 0) }
+  const te = () => { if (dy > 110) { navigator.vibrate?.(10); onClose() } setDy(0); y0.current = null }
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm anim-fade" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[28px] bg-white dark:bg-slate-900 p-5 pb-8 safe-bottom anim-pop">
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[28px] bg-white dark:bg-slate-900 p-5 pb-8 safe-bottom anim-pop" onTouchStart={ts} onTouchMove={tm} onTouchEnd={te} style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : { transition: 'transform .2s' }}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700" />
         {title && <h3 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">{title}</h3>}
         {children}
@@ -67,7 +72,7 @@ export function Input({ label, className = '', ...p }) {
 
 export function Btn({ variant = 'primary', className = '', ...p }) {
   const v = {
-    primary: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30',
+    primary: 'bg-indigo-600 text-white shadow-sm',
     soft: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
     ghost: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200',
     danger: 'bg-rose-50 dark:bg-rose-500/15 text-rose-600',
@@ -121,17 +126,17 @@ export function Gauge({ spent, income, left: leftVal, label = 'Left this month',
             <stop offset="0" stopColor="#34d399" /><stop offset=".6" stopColor="#fbbf24" /><stop offset="1" stopColor="#f87171" />
           </linearGradient>
         </defs>
-        <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="16" strokeLinecap="round" />
+        <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="rgba(148,163,184,.2)" strokeWidth="16" strokeLinecap="round" />
         <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="url(#gtrack)" strokeWidth="16" strokeLinecap="round"
           strokeDasharray={L} strokeDashoffset={L * (1 - p)} style={{ transition: 'stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)' }} />
         <circle cx={nx} cy={ny} r="13" fill={color} opacity=".35" style={{ transition: 'all 1s cubic-bezier(.2,.8,.2,1)' }} />
         <circle cx={nx} cy={ny} r="7.5" fill="white" stroke={color} strokeWidth="4" style={{ transition: 'all 1s cubic-bezier(.2,.8,.2,1)' }} />
       </svg>
       <div className="absolute inset-x-0 top-[44%] text-center" onClick={onTap} role={onTap ? 'button' : undefined}>
-        <div className="text-[11px] font-semibold uppercase tracking-widest text-white/70">{t(label)}</div>
-        <div className={`text-3xl font-extrabold tabular-nums ${left < 0 ? 'text-rose-200' : 'text-white'}`}>{money(left)}</div>
+        <div className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">{t(label)}</div>
+        <div className={`text-3xl font-extrabold tabular-nums ${left < 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}`}>{money(left)}</div>
       </div>
-      <div className="-mt-1 flex justify-between px-2 text-[11px] font-medium text-white/70">
+      <div className="-mt-1 flex justify-between px-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
         <span>₹0</span><span>{Math.round(pct * 100)}% {t('used')}</span><span>{money(income)}</span>
       </div>
     </div>

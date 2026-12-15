@@ -14,3 +14,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; }
 
 button { -webkit-tap-highlight-color: transparent; }
 .tabular-nums { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.hide-amt .tabular-nums{filter:blur(7px);transition:filter .2s}
+html.big{font-size:112.5%}
+.recharts-wrapper *:focus,.recharts-surface:focus{outline:none}
