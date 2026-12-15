@@ -1,3 +1,4 @@
+import { GUIDE } from './localAI'
 // ---------- Cloud AI (optional): Google Gemini with the user's own free API key ----------
 // The key stays only on this phone (localStorage) and is never synced to Drive.
 import { cycleRange, inRange, sum, today, addDays, ymd } from './store'
@@ -7,7 +8,7 @@ const KEY = 'kharcha_ai_key'
 const MODEL = 'kharcha_ai_model'
 export const getKey = () => localStorage.getItem(KEY) || ''
 export const setKey = (k) => (k ? localStorage.setItem(KEY, k.trim()) : localStorage.removeItem(KEY))
-export const hasAI = () => !!getKey()
+export const hasAI = () => false
 const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']
 
 async function call(parts, { json = false, temperature = 0.4 } = {}) {
@@ -58,9 +59,9 @@ function context(data, catMap) {
     const cats = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([id, v]) => `${catMap[id]?.name || id} ${Math.round(v)}`).join(', ')
     lines.push(`Cycle ${r.start}..${r.end}: income ₹${Math.round(sum(cx.filter((t) => t.type === 'income')))}, spent ₹${Math.round(sum(exp))} (${cats})`)
   }
-  const since = ymd(addDays(new Date(), -45))
-  lines.push('Entries in last 45 days (date|type|category|amount|method|note):')
-  for (const t of live.filter((t) => t.date >= since).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 150))
+  const since = ymd(addDays(new Date(), -120))
+  lines.push('Entries in last 120 days (date|type|category|amount|method|note):')
+  for (const t of live.filter((t) => t.date >= since).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 400))
     lines.push(`${t.date}|${t.type}|${t.type === 'transfer' ? t.from + '->' + t.to : catMap[t.catId]?.name || t.catId}|${t.amount}|${t.method || ''}|${(t.note || '').slice(0, 40)}`)
   const bills = (data.bills || []).filter((b) => !b.deleted).map((b) => `${b.name} ₹${b.amount} day ${b.day}`).join('; ')
   if (bills) lines.push('Monthly bills: ' + bills)
@@ -68,12 +69,21 @@ function context(data, catMap) {
   if (goals) lines.push('Savings goals: ' + goals)
   const open = (data.loans || []).filter((l) => !l.deleted && !l.settled).map((l) => `${l.type === 'lent' ? 'gave to' : 'took from'} ${l.person} ₹${l.amount}`).join('; ')
   if (open) lines.push('Udhaar: ' + open)
+  // all-time per month, categories, notes, settings
+  const mon = {}; for (const t of live) if (t.type === 'expense') mon[t.date.slice(0, 7)] = (mon[t.date.slice(0, 7)] || 0) + +t.amount
+  lines.push('Spent per calendar month (all time): ' + Object.keys(mon).sort().map((k) => `${k} ${Math.round(mon[k])}`).join(', '))
+  const ac = {}; for (const t of live) if (t.type === 'expense') ac[t.catId] = (ac[t.catId] || 0) + +t.amount
+  lines.push('Categories (name|kind|budget|daily limit|all-time spent): ' + data.categories.filter((c) => !c.deleted).map((c) => `${c.name}|${c.kind}|${c.budget || 0}|${c.daily || 0}|${Math.round(ac[c.id] || 0)}`).join('; '))
+  const nt = {}; for (const t of live) if (t.type === 'expense' && t.note) { const k = t.note.trim().toLowerCase(); nt[k] = (nt[k] || 0) + +t.amount }
+  lines.push('Top notes all time: ' + Object.entries(nt).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => `${k} ${Math.round(v)}`).join(', '))
+  lines.push(`Settings: name ${s.name || '-'}, salary day ${s.salaryDay}, opening balance ${s.openingBalance || 0}, default payment ${s.defaultMethod}, language ${s.lang}, theme ${s.theme}, daily categories ${(s.dailyCats || []).join(',') || 'auto'}, total entries ${live.length}, first entry ${live.reduce((m, t) => (t.date < m ? t.date : m), today())}.`)
+  lines.push(GUIDE)
   return lines.join('\n')
 }
 
 export async function ask(question, history, data, catMap, lang) {
   const sys = `You are "Kharcha AI", a friendly personal finance assistant inside an expense tracker app in India.
-Answer using ONLY the user's data below. Be short and specific: use numbers in ₹, max 8 lines, simple bullets when useful.
+Answer using ONLY the user's data and the app guide below (questions can be about money, settings or how to use the app). Be short and specific: use numbers in ₹, max 8 lines, simple bullets when useful.
 Give practical saving tips when asked. Do not give investment or stock advice; say you are not a financial advisor if asked.
 Reply in ${lang === 'hi' ? 'simple Hindi (Devanagari)' : 'the language the user writes in (English or Hinglish)'}.
 --- USER DATA ---

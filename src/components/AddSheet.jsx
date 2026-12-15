@@ -276,7 +276,7 @@ export default function AddSheet({ open, onClose, data, editing, onSave, onDelet
           📸 {t('Bill photo')}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={pickPhoto} />
         </label>
-        {hasAI() && (
+        {false && hasAI() && (
           <label className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white ${scanning ? 'animate-pulse bg-violet-400' : 'bg-gradient-to-r from-violet-600 to-fuchsia-600'}`}>
             🤖 {scanning ? t('Reading…') : t('AI scan')}
             <input type="file" accept="image/*" className="hidden" disabled={scanning} onChange={scan} />

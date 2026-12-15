@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Sheet, Btn } from '../components/ui'
 import { ask, getKey, setKey, testKey } from '../lib/ai'
+import { localAnswer } from '../lib/localAI'
 import { smartInsights } from '../lib/smart'
 import { t, getLang } from '../lib/i18n'
 
@@ -22,7 +23,7 @@ export default function AIPage({ open, onClose, data, catMap }) {
   const [msgs, setMsgs] = useState([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
-  const [setup, setSetup] = useState(!getKey())
+  const [setup, setSetup] = useState(false)
   const [err, setErr] = useState('')
   const end = useRef()
   const lang = getLang()
@@ -40,8 +41,8 @@ export default function AIPage({ open, onClose, data, catMap }) {
     const qq = (text || q).trim(); if (!qq || busy) return
     const hist = [...msgs, { role: 'user', text: qq }]
     setMsgs(hist); setQ(''); setBusy(true)
-    try { const a = await ask(qq, msgs, data, catMap, lang); setMsgs([...hist, { role: 'ai', text: a.trim() }]) }
-    catch (e) { setMsgs([...hist, { role: 'ai', text: '⚠️ ' + e.message, err: true }]) }
+    setTimeout(() => { setMsgs([...hist, { role: 'ai', text: localAnswer(qq, data, catMap) }]); setBusy(false) }, 250)
+    return
     setBusy(false)
   }
 
@@ -60,7 +61,7 @@ export default function AIPage({ open, onClose, data, catMap }) {
         </div>
       )}
 
-      {setup ? (
+      {setup && (
         <div className="space-y-3 rounded-3xl bg-indigo-50 p-4 dark:bg-indigo-500/10">
           <div className="font-bold text-slate-900 dark:text-white">💬 {t('Ask AI about your money')}</div>
           <p className="text-xs text-slate-600 dark:text-slate-300">{t('Uses Google Gemini with your own free key. Your key stays only on this phone. When you ask, a summary of your entries is sent to Google to answer.')}</p>
@@ -77,12 +78,13 @@ export default function AIPage({ open, onClose, data, catMap }) {
             <Btn className="flex-1" disabled={busy || draft.trim().length < 20} onClick={saveKey}>{busy ? t('Checking…') : t('Save & turn on AI')}</Btn>
           </div>
         </div>
-      ) : (
-        <div>
+      )}
+      {(
+        <div className="mt-3">
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-wide text-slate-500">☁️ {t('Gemini AI chat')}</span>
-            <span className="flex gap-3"><button onClick={() => setSetup(true)} className="text-slate-400">🔑 {t('Key')}</button>
-            {key && <button onClick={() => { if (confirm('Remove AI key from this phone?')) { setKey(''); setK(''); setSetup(true); setMsgs([]) } }} className="text-rose-500">{t('Remove')}</button>}</span>
+            <span className="font-semibold uppercase tracking-wide text-slate-500">☁️ {t('Ask Kharcha AI')}</span>
+            <span className="flex gap-3">
+<span className="text-emerald-600">📱 {t('Offline · private')}</span></span>
           </div>
           <div className="max-h-[42vh] space-y-2 overflow-y-auto">
             {msgs.length === 0 && (
