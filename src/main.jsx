@@ -12,7 +12,7 @@ if ('serviceWorker' in navigator) {
   let reloaded = false
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload() } })
 }
-window.APP_VERSION = '2.5.0'
+window.APP_VERSION = '2.5.1'
 if (localStorage.getItem('kh_big')) document.documentElement.classList.add('big')
 if (localStorage.getItem('kh_hide')) document.documentElement.classList.add('hide-amt')
 

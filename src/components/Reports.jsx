@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../lib/i18n'
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar as RBar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-import { Card, Seg, Bar, Empty } from './ui'
+import { Card, Seg, Bar, Empty, Sheet } from './ui'
 import { today, ymd, parseYmd, addDays, weekRange, cycleRange, inRange, sum, money, shortMoney, fmtDate, daysBetween, METHODS } from '../lib/store'
 
 function rangeFor(mode, off, salaryDay) {
@@ -30,6 +30,9 @@ function CountUp({ v, fmt }) {
 export default function Reports({ data, catMap, onReport }) {
   const [sel, setSel] = useState('')
   const [pick, setPick] = useState(null)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [nq, setNq] = useState('')
+  const [nAll, setNAll] = useState(false)
   const sx = useRef(null)
   const [mode, setMode] = useState('monthly')
   const [off, setOff] = useState(0)
@@ -209,6 +212,30 @@ export default function Reports({ data, catMap, onReport }) {
           </div>
         </Card>
       )}
+
+      <button onClick={() => setNotesOpen(true)} className="w-full rounded-2xl bg-white py-3 text-sm font-bold text-indigo-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">📝 {t('Note-wise summary')}</button>
+      <Sheet open={notesOpen} onClose={() => setNotesOpen(false)} title={`📝 ${t('Note-wise summary')}`}>
+        <Seg className="mb-3" value={nAll ? 'all' : 'p'} onChange={(v) => setNAll(v === 'all')} options={[{ value: 'p', label: r.label || t('This period') }, { value: 'all', label: t('All time') }]} />
+        {(() => {
+          const g = {}
+          for (const x of live) if (x.type === 'expense' && (nAll || inRange(x.date, r)) && (!sel || x.catId === sel)) {
+            const k = (x.note || '').trim().toLowerCase() || '— ' + (catMap[x.catId]?.name || '')
+            const o = (g[k] = g[k] || { k, label: (x.note || '').trim() || '(' + t('no note') + ') ' + (catMap[x.catId]?.name || ''), v: 0, n: 0, icon: catMap[x.catId]?.icon, last: '' })
+            o.v += +x.amount || 0; o.n++; if (x.date > o.last) o.last = x.date
+          }
+          const q = nq.trim().toLowerCase()
+          const rows = Object.values(g).filter((o) => !q || o.k.includes(q)).sort((a, b) => b.v - a.v)
+          const tot = rows.reduce((a, o) => a + o.v, 0) || 1
+          return <>
+            <input value={nq} onChange={(e) => setNq(e.target.value)} placeholder={'🔍 ' + t('Search note')} className="mb-3 w-full rounded-2xl bg-slate-50 px-4 py-2.5 text-sm outline-none ring-1 ring-slate-200 dark:bg-slate-800 dark:text-white dark:ring-slate-700" />
+            {rows.length === 0 ? <Empty icon="📝" text={t('No entries found')} /> : <div className="space-y-2">{rows.map((o) => (
+              <div key={o.k} className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-800/60">
+                <div className="flex items-center gap-2 text-sm"><span>{o.icon}</span><span className="min-w-0 flex-1 truncate font-semibold text-slate-800 dark:text-slate-100">{o.label}</span><span className="font-bold tabular-nums text-slate-900 dark:text-white">{money(o.v)}</span></div>
+                <div className="mt-1 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"><div className="h-full rounded-full bg-indigo-400" style={{ width: (o.v / tot) * 100 + '%' }} /></div><span className="text-[10px] text-slate-500">{o.n}× · {fmtDate(o.last)}</span></div>
+              </div>))}</div>}
+          </>
+        })()}
+      </Sheet>
 
       <Card className="p-4">
         <h3 className="mb-2 font-bold text-slate-900 dark:text-white">{t('Where money went')}</h3>
