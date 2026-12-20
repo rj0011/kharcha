@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Sheet, Btn, Chip, Card } from '../components/ui'
 import { METHODS, uid, now, today, money, fmtDate } from '../lib/store'
-import { WALLETS, WMAP, walletBalances, methodWallet } from '../lib/wallets'
+import { WALLETS, WMAP, walletBalances, methodWallet, carryForward } from '../lib/wallets'
 import { t } from '../lib/i18n'
 
 const amt = (v) => v.replace(/[^0-9.-]/g, '')
@@ -39,6 +39,15 @@ export default function WalletsPage({ open, onClose, data, update, addTxn, flash
       <div className="rounded-3xl bg-indigo-50 p-4 text-indigo-900 ring-1 ring-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-100 dark:ring-indigo-500/20">
         <div className="text-[11px] uppercase tracking-widest opacity-70">{t('Total balance')}</div>
         <div className="text-3xl font-extrabold tabular-nums">{money(total)}</div>
+        <div className="mt-1 text-xs opacity-80">↪️ {t('Carried from last month')}: <b className="tabular-nums">{money(carryForward(data))}</b></div>
+      </div>
+      <div className="mt-3 rounded-2xl bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="mb-1 font-bold">📅 {t('Count balance from date')}</div>
+        <div className="flex items-center gap-2">
+          <input type="date" value={data.settings.walletFrom || ''} onChange={(e) => update((d) => ({ ...d, settings: { ...d.settings, walletFrom: e.target.value, updatedAt: now() } }))} className="flex-1 rounded-xl bg-white px-3 py-2 text-sm text-slate-900 dark:bg-slate-900 dark:text-white" />
+          {!data.settings.walletFrom && <Btn variant="soft" className="py-2 text-xs" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, walletFrom: today(), updatedAt: now() } }))}>{t('From today')}</Btn>}
+        </div>
+        <div className="mt-1 opacity-80">{t('Entries before this date stay in history/reports only. Then tap Match on each wallet and enter the real balance.')}</div>
       </div>
       <div className="mt-3 space-y-2">
         {WALLETS.map((x) => (

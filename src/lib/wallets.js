@@ -15,12 +15,14 @@ export const DEF_METHOD_WALLET = { Paytm: 'paytm', UPI: 'paytm', Cash: 'cash', C
 export const walletOfTxn = (t, map) => t.wallet || map[t.method] || 'paytm'
 const ALL_MAIN = { Paytm: 'paytm', UPI: 'paytm', Cash: 'paytm', Card: 'paytm', Bank: 'paytm' }
 
-function compute(data, map) {
+function compute(data, map, before) {
   const s = data.settings
   const bal = Object.fromEntries(WALLETS.map((w) => [w.id, 0]))
   bal[map[s.defaultMethod] || 'paytm'] += +s.openingBalance || 0
   for (const t of data.txns) {
-    if (t.deleted || t.noWallet) continue
+    if (t.deleted || t.noWallet || t.imported) continue // imported old records: history only
+    if (s.walletFrom && t.date < s.walletFrom) continue // old records: history only
+    if (before && t.date >= before) continue
     const a = +t.amount || 0
     if (t.type === 'income') bal[walletOfTxn(t, map)] += a
     else if (t.type === 'expense') bal[walletOfTxn(t, map)] -= a
@@ -38,6 +40,14 @@ export function methodWallet(data) {
   if (s.walletMap) return { ...DEF_METHOD_WALLET, ...s.walletMap }
   const bal = compute(data, DEF_METHOD_WALLET)
   return Object.values(bal).some((v) => v < -0.5) ? ALL_MAIN : DEF_METHOD_WALLET
+}
+
+// Balance carried forward into this salary cycle (everything before cycle start)
+export function carryForward(data) {
+  const map = methodWallet(data)
+  const start = cycleRange(new Date(), data.settings.salaryDay).start
+  const b = compute(data, map, start)
+  return Object.values(b).reduce((x, y) => x + y, 0)
 }
 
 export function walletBalances(data) {
