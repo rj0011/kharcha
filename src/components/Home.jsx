@@ -48,8 +48,8 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
   const m = useMemo(() => {
     const exp = live.filter((t) => t.type === 'expense')
     const inc = live.filter((t) => t.type === 'income')
-    const cExp = exp.filter((t) => inRange(t.date, cyc))
-    const cInc = inc.filter((t) => inRange(t.date, cyc))
+    const cExp = exp.filter((t) => !t.imported && !t.noWallet && inRange(t.date, cyc))
+    const cInc = inc.filter((t) => !t.imported && !t.noWallet && inRange(t.date, cyc))
     const salaryIn = cInc.some((t) => t.catId === 'salary')
     // "Left" = real money in your wallets (matches Paytm/bank), not salary − spent
     const cs = cycleSummary(data)
@@ -64,7 +64,7 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
       week: sum(exp.filter((t) => inRange(t.date, wk))),
       spentCycle, incomeCycle, budgetBase, salaryIn, daysLeft,
       wallet: cs.total, bal: cs.bal, bills: cs.bills, goals: cs.goals, free: cs.free,
-      perDay: cs.perDay,
+      perDay: cs.perDay, carry: cs.carry,
       avgDay: spentCycle / Math.max(1, daysBetween(cyc.start, td)),
       byCat,
     }
@@ -92,20 +92,18 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
           <button onClick={() => openPage('ai')} className="flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold backdrop-blur active:scale-95">✨ AI</button>
         </div>
         <div className="relative mt-2">
-          <Gauge spent={m.spentCycle} income={m.budgetBase} left={m.wallet} onTap={() => openPage('wallets')} />
-        </div>
-        <button onClick={() => openPage('wallets')} className="relative mt-1 flex w-full items-center justify-center gap-1.5 text-[11px] font-semibold">
-          {WALLETS.slice(0, 1).map((w) => <span key={w.id} className="rounded-full bg-indigo-50 dark:bg-slate-800 px-2 py-1 tabular-nums">{w.icon} {money(m.bal[w.id])}</span>)}
-          <span className="rounded-full bg-indigo-600 px-2 py-1 text-white">{t('Match')}</span>
-        </button>
-        {(m.bills > 0 || m.goals > 0) && (
-          <div className="relative mt-1.5 text-center text-[11px] text-slate-500 dark:text-slate-400">
-            {m.bills > 0 && <>🧾 {t('Bills due')} {money(m.bills)} · </>}{m.goals > 0 && <>🎯 {t('Goals')} {money(m.goals)} · </>}{t('Free')} <b className="text-slate-800 dark:text-white">{money(m.free)}</b>
+          <div className="py-3 text-center">
+            <div className="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">इस महीने खर्च</div>
+            <div className="text-5xl font-extrabold tabular-nums text-rose-600">{money(m.spentCycle)}</div>
+            <div className="mt-2 flex justify-center gap-2 text-sm">
+              <span className="rounded-full bg-amber-50 px-3 py-1 font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">आज {money(m.today)}</span>
+              <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">बचा {money(m.wallet)}</span>
+            </div>
           </div>
-        )}
+        </div>
         <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">{t('Income')}</div><div className="text-sm font-bold">{money(m.incomeCycle)}</div></div>
-          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">{t('Spent')}</div><div className="text-sm font-bold">{money(m.spentCycle)}</div></div>
+          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">{t('Income')}</div><div className="text-sm font-bold">{money(m.incomeCycle)}</div>{m.carry ? <div className="text-[10px] text-emerald-600">+{money(m.carry)} पिछला बचा</div> : null}</div>
+          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><button onClick={() => openPage('wallets')} className="w-full"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">💙 Paytm</div><div className="text-sm font-bold">{money(m.bal.paytm)}</div></button></div>
           <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">{t('Safe / day')}</div><div className="text-sm font-bold">{money(m.perDay)}</div></div>
         </div>
       </div>

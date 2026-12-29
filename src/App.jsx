@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Home from './components/Home'
 import History from './components/History'
-const Reports = lazy(() => import('./components/Reports'))
+const Reports = lazy(() => import('./components/SimpleReports'))
 const Onboard = lazy(() => import('./components/Onboard'))
 import More from './components/More'
 import AddSheet from './components/AddSheet'
@@ -64,7 +64,7 @@ export default function App() {
   // warm up the Reports chunk when the phone is idle, so the tab opens instantly
   useEffect(() => {
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500))
-    idle(() => import('./components/Reports'))
+    idle(() => import('./components/SimpleReports'))
   }, [])
 
   // theme
@@ -192,7 +192,7 @@ export default function App() {
   }
 
   const lang = data.settings.lang
-  const viewData = useMemo(() => ({ ...data, txns: data.settings.showOld ? data.txns : data.txns.filter((t) => !t.imported && !t.noWallet), categories: data.categories.map((c) => ({ ...c, name: catName(c) })) }), [data, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  const viewData = useMemo(() => ({ ...data, categories: data.categories.map((c) => ({ ...c, name: catName(c) })) }), [data, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   const catMap = useMemo(() => Object.fromEntries(viewData.categories.map((c) => [c.id, c])), [viewData.categories])
   const { streak, earned } = useBadges(data, flash)
   const feat = { data: viewData, catMap, update, addTxn: saveTxn, flash, onClose: () => setPage(null) }
@@ -221,7 +221,6 @@ export default function App() {
           update={update} addTxn={saveTxn} undoAdd={undoAdd} flash={flash} streak={streak} earned={earned} openPage={setPage}
           onAdd={() => setSheet({ open: true, editing: null, type: 'expense' })}
           onQuick={(catId) => setSheet({ open: true, editing: null, type: 'expense', preset: { type: 'expense', catId } })} />}
-        {tab === 'history' && <div className="mb-2 flex justify-end"><button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, showOld: !d.settings.showOld } }))} className={'rounded-full px-3 py-1.5 text-xs font-bold ' + (data.settings.showOld ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>📦 {data.settings.showOld ? 'पुराना data दिख रहा (छिपाएँ)' : 'पुराना imported data दिखाएँ'}</button></div>}
         {tab === 'history' && <History data={viewData} catMap={catMap} onEdit={edit} onDelete={delTxn} />}
         {tab === 'reports' && (
           <Suspense fallback={<div className="py-20 text-center text-sm text-slate-400">Loading reports…</div>}>
