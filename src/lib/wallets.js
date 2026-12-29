@@ -75,6 +75,7 @@ export function cycleSummary(data) {
   const { bal } = walletBalances(data)
   const old = data.txns.filter((t) => !t.deleted && !t.imported && !t.noWallet && t.date < cyc.start && (!s.walletFrom || t.date >= s.walletFrom))
   const carry = sum(old.filter((t) => t.type === 'income')) - sum(old.filter((t) => t.type === 'expense')) // last months' leftover
+  const allInc = sum(old.filter((t) => t.type === 'income')) + income, allExp = sum(old.filter((t) => t.type === 'expense')) + spent
   const total = carry + income - spent // Left = leftover + this month's salary − this month's spending
   const bills = sum(unpaidBills(data))
   const goals = goalsSaved(data)
@@ -83,5 +84,5 @@ export function cycleSummary(data) {
   let perDay = Math.max(0, free / daysLeft)
   if (+s.monthlyBudget > 0) perDay = Math.min(perDay, Math.max(0, (+s.monthlyBudget - spent) / daysLeft))
   const base = carry + income > 0 ? carry + income : +s.monthlyBudget > 0 ? +s.monthlyBudget : spent
-  return { cyc, spent, income, carry, bal, total, bills, goals, free, perDay, base, daysLeft }
+  return { cyc, spent, income, carry, allInc, allExp, bal, total, bills, goals, free, perDay, base, daysLeft }
 }

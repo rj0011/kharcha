@@ -64,7 +64,7 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
       week: sum(exp.filter((t) => inRange(t.date, wk))),
       spentCycle, incomeCycle, budgetBase, salaryIn, daysLeft,
       wallet: cs.total, bal: cs.bal, bills: cs.bills, goals: cs.goals, free: cs.free,
-      perDay: cs.perDay, carry: cs.carry,
+      perDay: cs.perDay, carry: cs.carry, allInc: cs.allInc, allExp: cs.allExp,
       avgDay: spentCycle / Math.max(1, daysBetween(cyc.start, td)),
       byCat,
     }
@@ -102,9 +102,9 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
           </div>
         </div>
         <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">{t('Income')}</div><div className="text-sm font-bold">{money(m.incomeCycle)}</div>{m.carry ? <div className="text-[10px] text-emerald-600">+{money(m.carry)} पिछला बचा</div> : null}</div>
-          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><button onClick={() => openPage('wallets')} className="w-full"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">💙 Paytm</div><div className="text-sm font-bold">{money(m.bal.paytm)}</div></button></div>
-          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">{t('Safe / day')}</div><div className="text-sm font-bold">{money(m.perDay)}</div></div>
+          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">💰 कुल Salary</div><div className="text-sm font-bold text-emerald-600">{money(m.allInc)}</div></div>
+          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">➖ कुल खर्च</div><div className="text-sm font-bold text-rose-600">{money(m.allExp)}</div></div>
+          <div className="rounded-2xl bg-indigo-50 dark:bg-slate-800 p-2"><div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">= बचा</div><div className="text-sm font-bold ">{money(m.wallet)}</div></div>
         </div>
       </div>
 
