@@ -50,7 +50,7 @@ export default function WalletsPage({ open, onClose, data, update, addTxn, flash
         <div className="mt-1 opacity-80">{t('Entries before this date stay in history/reports only. Then tap Match on each wallet and enter the real balance.')}</div>
       </div>
       <div className="mt-3 space-y-2">
-        {WALLETS.map((x) => (
+        {WALLETS.slice(0, 1).map((x) => (
           <Card key={x.id} className="flex items-center gap-3 p-3">
             <div className="grid h-11 w-11 place-items-center rounded-2xl text-2xl" style={{ background: x.color + '22' }}>{x.icon}</div>
             <div className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export default function WalletsPage({ open, onClose, data, update, addTxn, flash
             {METHODS.map((m) => (
               <div key={m.id} className="flex items-center gap-2">
                 <span className="w-20 text-sm text-slate-600 dark:text-slate-300">{m.icon} {m.id}</span>
-                <div className="flex gap-1.5">{WALLETS.map((x) => <Chip key={x.id} active={map[m.id] === x.id} onClick={() => setMap(m.id, x.id)}>{x.icon}</Chip>)}</div>
+                <div className="flex gap-1.5">{WALLETS.slice(0, 1).map((x) => <Chip key={x.id} active={map[m.id] === x.id} onClick={() => setMap(m.id, x.id)}>{x.icon}</Chip>)}</div>
               </div>
             ))}
           </div>

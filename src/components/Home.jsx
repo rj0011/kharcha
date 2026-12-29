@@ -95,7 +95,7 @@ export default function Home({ data, catMap, onEdit, onDelete, onAddSalary, goto
           <Gauge spent={m.spentCycle} income={m.budgetBase} left={m.wallet} onTap={() => openPage('wallets')} />
         </div>
         <button onClick={() => openPage('wallets')} className="relative mt-1 flex w-full items-center justify-center gap-1.5 text-[11px] font-semibold">
-          {WALLETS.map((w) => <span key={w.id} className="rounded-full bg-indigo-50 dark:bg-slate-800 px-2 py-1 tabular-nums">{w.icon} {money(m.bal[w.id])}</span>)}
+          {WALLETS.slice(0, 1).map((w) => <span key={w.id} className="rounded-full bg-indigo-50 dark:bg-slate-800 px-2 py-1 tabular-nums">{w.icon} {money(m.bal[w.id])}</span>)}
           <span className="rounded-full bg-indigo-600 px-2 py-1 text-white">{t('Match')}</span>
         </button>
         {(m.bills > 0 || m.goals > 0) && (

@@ -37,6 +37,7 @@ function compute(data, map, before) {
 // then keep everything in the main (Paytm) wallet, like older versions did.
 export function methodWallet(data) {
   const s = data.settings
+  return ALL_MAIN // single wallet mode: everything counts in Paytm
   if (s.walletMap) return { ...DEF_METHOD_WALLET, ...s.walletMap }
   const bal = compute(data, DEF_METHOD_WALLET)
   return Object.values(bal).some((v) => v < -0.5) ? ALL_MAIN : DEF_METHOD_WALLET
